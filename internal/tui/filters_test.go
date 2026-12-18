@@ -42,7 +42,7 @@ func TestDownloadsStartAtFirstRow(t *testing.T) {
 	m := navModel()
 	m.tab = 1
 	m.w, m.h = 100, 28
-	lines, _ := m.content(m.visible(), 94)
+	lines := m.content(m.visible(), 94)
 	if !strings.Contains(lines[0], m.rows[0].Name) {
 		t.Fatal("first download displaced")
 	}

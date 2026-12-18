@@ -35,7 +35,7 @@ func TestViewport(t *testing.T) {
 			t.Fatalf("row %d cursor %d top %d", i, m.pos, m.top)
 		}
 		lines := strings.Split(ansi.Strip(m.View()), "\n")
-		line := lines[7+i-m.top]
+		line := lines[m.tabRow()+4+i-m.top]
 		if !strings.Contains(line, "▸") || !strings.Contains(line, m.rows[i].Name) {
 			t.Fatal(line)
 		}
@@ -49,8 +49,8 @@ func TestViewport(t *testing.T) {
 	if m.top != m.pageSize() || m.pos != m.top {
 		t.Fatal("page down")
 	}
-	m = step(m, tea.MouseMsg{Button: tea.MouseButtonLeft, X: 10, Y: 8})
-	if len(m.stack) != 1 || m.stack[0].Name != "Folder.08" {
+	m = step(m, tea.MouseMsg{Button: tea.MouseButtonLeft, X: 10, Y: m.tabRow() + 5})
+	if len(m.stack) != 1 || m.stack[0].Name != "Folder.10" {
 		t.Fatal("mouse after scroll")
 	}
 }
@@ -70,7 +70,7 @@ func TestReturnAndRefresh(t *testing.T) {
 	}
 	m = step(m, tea.KeyLeft)
 	m = step(m, reply{loaded: true, rows: rows})
-	if m.pos != 39 || m.top != 33 {
+	if m.pos != 39 || m.top != 31 {
 		t.Fatal("lost folder position")
 	}
 	m = step(m, reply{loaded: true, rows: rows[8:]})
@@ -78,7 +78,7 @@ func TestReturnAndRefresh(t *testing.T) {
 		t.Fatal("reordered selection")
 	}
 	m = step(m, tea.WindowSizeMsg{Width: 65, Height: 16})
-	if m.top != 29 {
+	if m.top != 27 {
 		t.Fatal("resize")
 	}
 }
@@ -129,13 +129,33 @@ func TestSingleSelectionArrow(t *testing.T) {
 				m.rows[i].Completed = true
 			}
 		}
-		lines, _ := m.content(m.rows, 74)
+		lines := m.content(m.rows, 74)
 		want := "▸ Folder.00"
 		if tab == 0 {
 			want += "/"
 		}
 		if !strings.Contains(ansi.Strip(lines[1]), want) {
 			t.Fatal(lines[1])
+		}
+	}
+}
+
+func TestFilesUseDetailRow(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		m := navModel()
+		m.compact = compact
+		for _, file := range []bool{false, true} {
+			m.rows[0].File = file
+			view := m.View()
+			if strings.Count(view, m.rows[0].Name) != 1 || strings.Count(view, "\n")+1 != m.h-1 {
+				t.Fatal(view)
+			}
+			last := m.pageSize() - 1
+			m.rows[last].File = true
+			clicked := step(m, tea.MouseMsg{X: 4, Y: m.h - 6, Button: tea.MouseButtonLeft})
+			if clicked.pos != last {
+				t.Fatalf("last row click selected %d, want %d", clicked.pos, last)
+			}
 		}
 	}
 }

@@ -89,7 +89,7 @@ func TestTransfers(t *testing.T) {
 		for h := 16; h <= 34; h++ {
 			m := model{token: "demo", tab: 1, w: w, h: h, rows: rows}
 			v := m.View()
-			for _, part := range []string{"Active (1)", "Downloading", "1.8 GB / 3.3 GB", "56.4%", "↓ 380.8 KB/s", "ETA: 1h 5m", "█", "░"} {
+			for _, part := range []string{"Active (1)", "Downloading", "1.8 GB / 3.3 GB", "56.4%", "↓ 380.8 KB/s", "ETA: 1h 5m", "━", "┄"} {
 				if !strings.Contains(v, part) {
 					t.Fatalf("missing %s in %s", part, v)
 				}
