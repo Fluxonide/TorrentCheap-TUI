@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	version                          string
 	lastWheel                        time.Time
 	wheelButton                      tea.MouseButton
 	theme, saved                     int
@@ -104,7 +105,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		if v.err == api.ErrUnauthorized && m.token != "" {
-			m = model{theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, note: "Session expired • sign in again"}
+			m = model{version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, note: "Session expired • sign in again"}
 			cmd = m.edit("Password")
 			return m, cmd
 		}

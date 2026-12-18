@@ -110,14 +110,14 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if m.compact {
 		top = 4
 	}
-	if y == top-4 {
+	if y == top-4 || (m.compact && y == 1) {
 		for _, label := range []string{"1 Files", "2 Transfers", "3 History"} {
 			if hit(line, " "+label+" ", x) {
 				return press(label[:1])
 			}
 		}
 	}
-	if y == 0 && !m.compact && hit(line, "● "+themes[m.theme].name, x) {
+	if y == 0 && hit(line, "● "+themes[m.theme].name, x) {
 		return press("t")
 	}
 	if y == top-2 && m.tab == 0 {

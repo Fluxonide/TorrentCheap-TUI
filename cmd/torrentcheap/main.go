@@ -24,7 +24,7 @@ func main() {
 		fmt.Println("Saved session removed")
 		return
 	}
-	m := tui.New(os.Getenv("TC_EMAIL"))
+	m := tui.New(os.Getenv("TC_EMAIL"), version)
 	if _, e := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run(); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)

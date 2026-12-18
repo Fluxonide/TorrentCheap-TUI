@@ -5,8 +5,8 @@ import (
 	"torrentcheap-tui/internal/keyring"
 )
 
-func New(email string) tea.Model {
-	m := model{w: 80, h: 24, email: email}
+func New(email, version string) tea.Model {
+	m := model{w: 80, h: 24, email: email, version: version}
 	m.theme = readTheme()
 	m.saved = m.theme
 	s := keyring.Restore(m.email)

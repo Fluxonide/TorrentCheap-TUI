@@ -16,7 +16,7 @@ func (m model) View() string {
 		return m.dialog()
 	}
 	mint, iris, muted, focus := themes[m.theme].styles()
-	title := mint.Render("TorrentCheap")
+	title := mint.Render("TorrentCheap") + muted.Render(" "+m.version)
 	brand := mint.Render(logo[0] + "\n" + logo[1] + "\n" + logo[2])
 	note := m.note
 	if note == "" {
@@ -42,16 +42,24 @@ func (m model) View() string {
 	if m.busy {
 		badge = iris.Render("◌ syncing")
 	}
-	head := mint.Render(logo[0]) + "  " + title + strings.Repeat(" ", max(1, w-24-l.Width(badge))) + badge + "\n " + mint.Render(logo[1]) + "\n " + mint.Render(logo[2]) + " " + tabs
-	if m.compact || m.w < 54 {
-		head = title + strings.Repeat(" ", w-12-l.Width(badge)) + badge + "\n\n " + tabs
+	heading := title
+	lower := "\n\n " + tabs
+	if !m.compact && w >= l.Width(title)+l.Width(badge)+13 {
+		heading = mint.Render(logo[0]) + "  " + title
+		lower = "\n " + mint.Render(logo[1]) + "\n " + mint.Render(logo[2]) + " " + tabs
 	}
+	gap := "\n\n "
 	if m.compact {
-		head = title + "  " + tabs
-		if w < 46 {
-			head = tabs
+		lower = "\n " + tabs
+		gap = "\n "
+		if l.Width(title)+2+l.Width(tabs) <= w {
+			heading = title + "  " + tabs
+			badge = ""
+			lower = ""
+			gap = "\n\n "
 		}
 	}
+	head := heading + strings.Repeat(" ", max(0, w-l.Width(heading)-l.Width(badge))) + badge + lower
 	a := m.visible()
 	path := []string{"My files", "Live • every 10s", "Recent completions"}[m.tab]
 	if m.tab == 1 {
@@ -76,7 +84,7 @@ func (m model) View() string {
 	if m.tab == 1 {
 		count = "Live • 10s"
 	}
-	head += "\n\n " + iris.Render(fit(path, w-len(count))) + muted.Render(count)
+	head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
 	lines, detail := m.content(a, w)
 	help := "a add  / find  t theme  m mode  ? help  q quit"
 	if w < 47 {
