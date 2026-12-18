@@ -51,12 +51,17 @@ func TestManagement(t *testing.T) {
 			if cmd != nil || m.panel != "confirm" || press("enter") != nil {
 				t.Fatal("missing confirmation")
 			}
+			if m.panel != "" {
+				t.Fatal("Enter should cancel by default")
+			}
+			press("x")
 			press("n")
 			if m.panel != "" {
 				t.Fatal("cancel")
 			}
 			press("x")
-			cmd = press("y")
+			m = step(m, tea.KeyRight)
+			cmd = press("enter")
 		}
 		if tc.input != "" {
 			m.input.SetValue(tc.input)
@@ -72,5 +77,29 @@ func TestManagement(t *testing.T) {
 	}
 	if !opened {
 		t.Fatal("browser download")
+	}
+}
+
+func TestConfirmNavigation(t *testing.T) {
+	m := navModel()
+	m = step(m, "o")
+	m = step(m, tea.KeyEnd)
+	m = step(m, tea.KeyUp)
+	m = step(m, tea.KeyEnter)
+	for _, k := range []tea.KeyType{tea.KeyRight, tea.KeyLeft, tea.KeyDown, tea.KeyUp, tea.KeyTab, tea.KeyShiftTab} {
+		want := 1 - m.choice
+		next, cmd := m.Update(tea.KeyMsg{Type: k})
+		m = next.(model)
+		if m.choice != want || cmd != nil || m.panel != "confirm" {
+			t.Fatalf("unexpected focus after %v", k)
+		}
+		label := []string{"▸ Esc cancel", "▸ [y] Confirm"}[want]
+		if !strings.Contains(m.View(), label) {
+			t.Fatal(label)
+		}
+	}
+	m = step(step(step(m, tea.KeyRight), tea.KeyEsc), "x")
+	if m.choice != 0 || m.panel != "confirm" {
+		t.Fatal("must reopen with Cancel selected")
 	}
 }
