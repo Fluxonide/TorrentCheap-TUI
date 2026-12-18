@@ -36,6 +36,9 @@ func TestManagement(t *testing.T) {
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"result":"https://example.com/file"}`))}, nil
 		})
 		m := model{w: 80, h: 24, tab: tc.tab, token: "demo", rows: []api.Row{{Completed: tc.path == "delete-task-history", File: true, UserFileHash: "abc", TaskID: []byte("42")}}}
+		if tc.path == "delete-task-history" {
+			m.scope = completed
+		}
 		press := func(s string) tea.Cmd {
 			k := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
 			if s == "enter" {
