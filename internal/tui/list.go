@@ -17,7 +17,7 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 		lines = m.dashboard(w)
 	}
 	detail := ""
-	if m.tab == 1 {
+	if m.cards() {
 		for i := start; i < min(start+n, len(a)); i++ {
 			if i > start {
 				lines = append(lines, "")
@@ -50,7 +50,7 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 				}
 				p := min(1., max(0., f.Progress))
 				status := fmt.Sprintf("%4.0f%%", p*100)
-				if m.tab == 2 {
+				if f.Completed {
 					p = 1
 				}
 				if p >= 1 {
@@ -69,7 +69,7 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 					line = focus.Render(name + bytes + status + " ⋮")
 					detail = f.Name
 					if m.tab != 0 {
-						detail = f.TaskStatus + "   " + size(f.DownloadSpeedBytes) + "/s   " + detail
+						detail = "Completed   " + detail
 					}
 				} else {
 					line = name + muted.Render(bytes) + mint.Render(status) + " ⋮"

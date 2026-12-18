@@ -13,8 +13,9 @@ func (m model) bodyHeight() int {
 	}
 	return m.h - 12
 }
+func (m model) cards() bool { return m.tab == 1 && m.scope != completed }
 func (m model) pageSize() int {
-	if m.tab == 1 {
+	if m.cards() {
 		if m.hero() {
 			return max(1, (m.bodyHeight()-3)/5)
 		}
@@ -43,6 +44,11 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	if selected {
 		name = focus.Render(fit("▸ "+f.Name, w))
 	}
+	if f.Completed {
+		f.Progress = 1
+		f.TaskStatus = "Completed"
+		f.TotalDoneBytes = f.SizeInBytes
+	}
 	status := strings.ToLower(strings.ReplaceAll(clean(f.TaskStatus), "_", " "))
 	if status == "" {
 		status = "pending"
@@ -61,5 +67,10 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	}
 	amount := transferSize(f.TotalDoneBytes) + " / " + total
 	metrics := "↓ " + transferSize(f.DownloadSpeedBytes) + "/s    ETA: " + eta(f.ETASeconds)
+	if f.Completed {
+		metrics = "Completed • x remove history entry"
+	} else if f.Failed {
+		metrics = "Failed"
+	}
 	return []string{" " + name, "   " + iris.Render(fit(status, w-2-len(amount))) + amount, "   " + bar + mint.Render(fmt.Sprintf("  %5.1f%%", p*100)), "   " + muted.Render(metrics)}
 }

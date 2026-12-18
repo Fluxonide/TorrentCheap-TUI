@@ -69,7 +69,7 @@ func (m model) dialog() string {
 	a, b, d, sel := p.styles()
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
-		"Tab / ⇧Tab   Next / previous tab",
+		"Tab / ⇧Tab   Switch tabs", "← → filters  H completed transfers",
 		"↑ ↓ / j k    Move selection",
 		"→ / ←        Open or go back",
 		"o            Actions for selection",
@@ -78,7 +78,7 @@ func (m model) dialog() string {
 		"r            Refresh",
 		"m            Toggle compact mode",
 		"t            Preview themes",
-		"q            Quit", "", "Esc          Close"}
+		"q            Quit", "Esc          Close"}
 	if m.panel == "themes" {
 		n := min(len(themes), m.h-8)
 		start := viewport(m.themeTop, m.theme, len(themes), n)

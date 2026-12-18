@@ -19,12 +19,15 @@ func (m model) visible() []api.Row {
 		return m.matches
 	}
 	query := strings.ToLower(strings.TrimSpace(m.filter))
-	if query == "" {
+	if query == "" && (m.tab == 0 || m.scope == all) {
 		return m.rows
 	}
 	phrase := searchPhrase(query)
 	matches := make([]api.Row, 0)
 	for _, r := range m.rows {
+		if m.tab == 1 && m.scope != all && category(r) != m.scope {
+			continue
+		}
 		name := strings.ToLower(r.Name)
 		if strings.Contains(name, query) || (phrase != "" && strings.Contains(searchPhrase(name), phrase)) {
 			matches = append(matches, r)
@@ -45,7 +48,7 @@ func (m *model) updateFilter() {
 func (m *model) setFilter(value string) {
 	m.filter = value
 	m.matches = nil
-	if strings.TrimSpace(value) != "" {
+	if strings.TrimSpace(value) != "" || m.tab == 1 && m.scope != all {
 		m.matches = m.visible()
 	}
 }

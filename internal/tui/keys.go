@@ -28,6 +28,28 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.move(k) {
 		return m, nil
 	}
+	if k == "H" {
+		if m.tab == 0 {
+			m.scope = completed
+			m.tabs[1] = bookmark{}
+			cmd = m.switchTab("2")
+		} else {
+			m.setFilter("")
+			m.selectFilter(completed)
+		}
+		return m, cmd
+	}
+	if m.tab == 1 {
+		switch k {
+		case "left", "[", "right", "]":
+			delta := 1
+			if k == "left" || k == "[" {
+				delta = -1
+			}
+			m.selectFilter(transferFilter((int(m.scope) + delta + len(filterNames)) % len(filterNames)))
+			return m, nil
+		}
+	}
 	a := m.visible()
 	switch k {
 	case "o", " ":
@@ -54,7 +76,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.panel = "help"
 	case "m":
 		m.compact = !m.compact
-	case "tab", "shift+tab", "ctrl+right", "ctrl+left", "1", "2", "3":
+	case "tab", "shift+tab", "ctrl+right", "ctrl+left", "1", "2":
 		cmd = m.switchTab(k)
 	case "r":
 		cmd = tea.Batch(m.load(false), m.refreshStorage(true))

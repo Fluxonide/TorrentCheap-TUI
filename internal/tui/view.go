@@ -34,7 +34,7 @@ func (m model) View() string {
 		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(l.JoinHorizontal(l.Center, brand, "  "+title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("Enter continue   Esc back   Ctrl+C quit")))
 	}
 	tabs := ""
-	for i, s := range []string{"1 Files", "2 Transfers", "3 History"} {
+	for i, s := range []string{"1 Files", "2 Transfers"} {
 		if i == m.tab {
 			tabs += focus.Render(" " + s + " ")
 		} else {
@@ -52,29 +52,19 @@ func (m model) View() string {
 		gap = "\n "
 	}
 	a := m.visible()
-	path := []string{"My files", "Live • every 10s", "Recent completions"}[m.tab]
 	if m.tab == 1 {
-		active := 0
-		for _, v := range a {
-			if !v.Failed {
-				active++
-			}
-		}
-		path = fmt.Sprintf("Active (%d)", active)
-		if active < len(a) {
-			path += fmt.Sprintf("   Failed (%d)", len(a)-active)
-		}
-	}
-	if m.tab == 0 {
+		head += gap + m.filterLine(w)
+	} else {
+		path := "My files"
 		for _, f := range m.stack {
 			path += " / " + f.Name
 		}
+		if m.filter != "" {
+			path += "   / " + m.filter
+		}
+		count := m.countLabel(len(a))
+		head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
 	}
-	if m.filter != "" {
-		path += "   / " + m.filter
-	}
-	count := m.countLabel(len(a))
-	head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
 	lines, detail := m.content(a, w)
 	help := "a add  / find  t theme  m mode  ? help  q quit"
 	if w < 47 {
@@ -88,13 +78,18 @@ func (m model) View() string {
 		sub = "o actions  d download  c ZIP/link  e rename  x delete  ← back"
 	}
 	if m.tab == 1 {
-		sub = "o actions  Tab switch view"
-		if len(a) > 0 && !a[m.pos].Failed {
-			sub += "  x stop"
+		sub = "o actions  ← → filters"
+		if len(a) > 0 {
+			switch category(a[m.pos]) {
+			case active:
+				sub += "  x stop"
+			case completed:
+				sub += "  x remove entry"
+			}
 		}
-	}
-	if m.tab == 2 {
-		sub = "o actions  x remove entry  Tab switch view"
+		if w >= 54 {
+			sub += "  H completed"
+		}
 	}
 	if m.mode != "" {
 		sub = m.mode + "  " + m.input.View()

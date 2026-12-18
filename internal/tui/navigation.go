@@ -91,11 +91,9 @@ func (m *model) parent(depth int) tea.Cmd {
 	return m.navigate(b)
 }
 func (m *model) switchTab(k string) tea.Cmd {
-	next := (m.tab + 1) % 3
+	next := 1 - m.tab
 	switch k {
-	case "shift+tab", "ctrl+left":
-		next = (m.tab + 2) % 3
-	case "1", "2", "3":
+	case "1", "2":
 		next = int(k[0] - '1')
 	}
 	if next == m.tab {

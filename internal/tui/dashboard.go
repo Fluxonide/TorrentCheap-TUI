@@ -11,11 +11,13 @@ import (
 // The ring and arrows from logo.svg, sampled on a 20 × 12 braille grid.
 var logo = []string{"⠀⠀⣠⡴⠶⠶⢶⣶⢦⡄", "⢀⣴⣿⣰⣍⣙⠏⣿⠟⠁", "⠘⠷⠿⠷⠶⠶⠞⠋⠀⠀"}
 
-func (m model) hero() bool { return m.tab == 1 && !m.compact && m.h >= 22 && m.w >= 66 }
+func (m model) hero() bool {
+	return m.tab == 1 && (m.scope == all || m.scope == active) && !m.compact && m.h >= 22 && m.w >= 66
+}
 func rate(rows []api.Row) int64 {
 	var speed int64
 	for _, f := range rows {
-		if !f.Failed {
+		if category(f) == active {
 			speed += f.DownloadSpeedBytes
 		}
 	}

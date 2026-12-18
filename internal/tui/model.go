@@ -12,11 +12,12 @@ import (
 )
 
 type model struct {
+	scope                            transferFilter
 	storage                          storageState
 	matches                          []api.Row
 	top, themeTop                    int
 	parents                          []bookmark
-	tabs                             [3]bookmark
+	tabs                             [2]bookmark
 	pending                          *bookmark
 	beforeSearch                     bookmark
 	refreshing                       bool
@@ -51,35 +52,6 @@ func (m model) Init() tea.Cmd {
 		return tea.Batch(timer(), m.load(true))
 	}
 	return tea.Batch(timer(), textinput.Blink)
-}
-
-func (m *model) load(reset bool) tea.Cmd {
-	if reset {
-		m.pending = nil
-		m.rows, m.matches = nil, nil
-		m.filter = ""
-		m.pos, m.top = 0, 0
-	}
-	m.busy = true
-	m.refreshing = !reset && len(m.rows) > 0
-	id := ""
-	if m.tab == 0 && len(m.stack) > 0 {
-		id = m.stack[len(m.stack)-1].UserFileHash
-	}
-	token, tab := m.token, m.tab
-	auth := api.Session{Email: m.email, Access: token, Refresh: m.refresh}
-	return func() tea.Msg {
-		a, e := api.List(token, tab, id)
-		v := reply{rows: a, loaded: true, err: e}
-		if e == api.ErrUnauthorized && auth.Refresh != "" {
-			fresh, err := api.Renew(auth)
-			if err == nil {
-				v.auth = fresh
-				v.rows, v.err = api.List(fresh.Access, tab, id)
-			}
-		}
-		return v
-	}
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

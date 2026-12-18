@@ -18,7 +18,7 @@ func (m model) options() []option {
 			items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"e", "Rename"}, option{"x", "Delete from cloud"})
 		}
 	} else if len(rows) > 0 {
-		if m.tab == 2 {
+		if rows[m.pos].Completed {
 			items = append(items, option{"x", "Remove history entry"})
 		} else if !rows[m.pos].Failed {
 			items = append(items, option{"x", "Stop transfer"})
@@ -36,7 +36,13 @@ func (m model) actionDialog() string {
 	}
 	lines := []string{a.Render("Actions"), d.Render(fit(name, w)), ""}
 	if m.panel == "confirm" {
-		warning := []string{"Delete this file from the cloud?", "Stop this transfer?", "Remove only this history entry?"}[m.tab]
+		warning := "Delete this file from the cloud?"
+		if m.tab == 1 {
+			warning = "Stop this transfer?"
+			if m.visible()[m.pos].Completed {
+				warning = "Remove only this history entry?"
+			}
+		}
 		if m.tab == 0 && !m.visible()[m.pos].File {
 			warning = "Delete folder and ALL its contents?"
 		}
@@ -93,7 +99,7 @@ func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
 			if m.tab == 0 {
 				err = api.DeleteFile(m.token, f.UserFileHash)
 			} else {
-				err = api.RemoveTask(m.token, f.TaskID, m.tab == 2)
+				err = api.RemoveTask(m.token, f.TaskID, f.Completed)
 			}
 			return reply{err: err, reload: true}
 		}
