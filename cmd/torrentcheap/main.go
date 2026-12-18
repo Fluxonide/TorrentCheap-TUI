@@ -19,7 +19,7 @@ func main() {
 		return
 	}
 	m := tui.New(os.Getenv("TC_EMAIL"))
-	if _, e := tea.NewProgram(m, tea.WithAltScreen()).Run(); e != nil {
+	if _, e := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run(); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}

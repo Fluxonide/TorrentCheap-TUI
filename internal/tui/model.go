@@ -123,6 +123,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.pos = min(m.pos, max(0, len(m.visible())-1))
 		}
+	case tea.MouseMsg:
+		return m.mouse(v)
 	case tea.KeyMsg:
 		return m.key(v)
 	default:

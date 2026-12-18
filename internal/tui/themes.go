@@ -95,7 +95,7 @@ func (m model) dialog() string {
 			}
 			body = append(body, name+"  "+x.Render("██")+" "+y.Render("██")+" "+z.Render("██")+mark)
 		}
-		body = append(body, "", d.Render("↑↓ preview   Enter save   Esc cancel"))
+		body = append(body, "", d.Render("Wheel preview  Click save  Esc cancel"))
 	}
 	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(p.secondary)).Padding(0, 2).Width(w + 4)
 	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(body, "\n")))
