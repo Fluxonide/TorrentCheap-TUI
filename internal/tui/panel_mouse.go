@@ -21,9 +21,9 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 			m.sortKey("left")
 		case hit(line, "↓ Descending", x):
 			m.sortKey("right")
-		case hit(line, "Enter apply", x):
+		case hit(line, "[Enter] Apply", x):
 			m.sortKey("enter")
-		case hit(line, "Esc cancel", x):
+		case hit(line, "[Esc] Cancel", x):
 			m.sortKey("esc")
 		}
 		return m, nil
@@ -42,13 +42,19 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 			return m, nil
 		}
 		if m.panel == "confirm" {
-			if strings.Contains(line, "Esc cancel") && hit(line, "[y] Confirm", x) {
+			if strings.Contains(line, "[Esc] Cancel") && hit(line, "[y] Confirm", x) {
 				return press("y")
 			}
-			if hit(line, "Esc cancel", x) {
+			if hit(line, "[Esc] Cancel", x) {
 				return press("esc")
 			}
 			return m, nil
+		}
+		if hit(line, "[Esc] Close", x) {
+			return press("esc")
+		}
+		if hit(line, "[Enter] Select", x) {
+			return press("enter")
 		}
 		for _, o := range m.options() {
 			if strings.Contains(line, "["+o.key+"]  "+o.label) {
@@ -74,7 +80,7 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 				}
 			}
 		}
-		if hit(line, "Esc cancel", x) {
+		if hit(line, "[Esc] Cancel", x) {
 			return press("esc")
 		}
 		return m, nil
