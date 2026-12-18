@@ -7,7 +7,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
-	"strings"
+
 	"time"
 )
 
@@ -43,19 +43,6 @@ func (m model) Init() tea.Cmd {
 		return tea.Batch(timer(), m.load(true))
 	}
 	return tea.Batch(timer(), textinput.Blink)
-}
-
-func (m model) visible() []api.Row {
-	if m.filter == "" {
-		return m.rows
-	}
-	var a []api.Row
-	for _, r := range m.rows {
-		if strings.Contains(strings.ToLower(r.Name), strings.ToLower(m.filter)) {
-			a = append(a, r)
-		}
-	}
-	return a
 }
 
 func (m *model) load(reset bool) tea.Cmd {
