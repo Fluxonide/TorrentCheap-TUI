@@ -6,6 +6,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := v.String()
 	if m.panel != "" && k != "ctrl+c" {
+		if m.panel == "update" {
+			return m.updateKey(k)
+		}
 		if m.panel == "sort" {
 			m.sortKey(k)
 			return m, nil
@@ -79,6 +82,11 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "s":
 		m.panel = "sort"
 		m.draft = m.orders[m.sortIndex()]
+	case "u":
+		m.panel = "update"
+		if m.updates.candidate.Tag == "" {
+			cmd = m.checkAgain(true)
+		}
 	case "t":
 		m.panel = "themes"
 	case "?":

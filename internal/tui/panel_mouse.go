@@ -6,6 +6,18 @@ import (
 )
 
 func (m model) panelClick(lines []string, x, y int, line string, press func(string) (tea.Model, tea.Cmd)) (tea.Model, tea.Cmd) {
+	if m.panel == "update" {
+		if hit(line, "[Enter] Install", x) {
+			return press("enter")
+		}
+		if hit(line, "[Esc] Later", x) || hit(line, "[Esc] Close", x) {
+			return press("esc")
+		}
+		if hit(line, "[q] Quit", x) {
+			return press("q")
+		}
+		return m, nil
+	}
 	if m.panel == "sort" {
 		if !strings.Contains(line, "│") {
 			return press("esc")

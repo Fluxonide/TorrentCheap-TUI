@@ -13,6 +13,9 @@ func (m model) View() string {
 	if m.w < 48 || m.h < 16 {
 		return " Resize to 48 × 16 or larger • [Ctrl+C] exits"
 	}
+	if m.panel == "update" {
+		return m.updateDialog()
+	}
 	w := m.w - 6
 	if m.panel == "actions" || m.panel == "confirm" {
 		return m.actionDialog()
@@ -81,7 +84,7 @@ func (m model) View() string {
 	}
 	return strings.Join([]string{
 		" " + head, " " + divider, strings.Join(lines, "\n"), " " + divider,
-		" " + mint.Render(fit(detail, w)), "", center(sub),
+		" " + mint.Render(fit(detail, w)), center(iris.Render(m.updateNotice())), center(sub),
 		center(help),
 	}, "\n")
 }

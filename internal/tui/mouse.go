@@ -82,6 +82,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if m.mode != "" {
 		return m, nil
 	}
+	if y == len(lines)-3 && hit(line, m.updateNotice(), x) {
+		return press("u")
+	}
 	top := 6
 	if m.compact {
 		top = 4

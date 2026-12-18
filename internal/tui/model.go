@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	updates                          updateState
 	generation                       uint64
 	polling                          bool
 	afterLoad                        tea.KeyMsg
@@ -55,9 +56,9 @@ type reply struct {
 func timer() tea.Cmd { return tea.Tick(10*time.Second, func(t time.Time) tea.Msg { return tick(t) }) }
 func (m model) Init() tea.Cmd {
 	if m.token != "" {
-		return tea.Batch(timer(), m.load(true))
+		return tea.Batch(timer(), checkRelease(m.version), m.load(true))
 	}
-	return tea.Batch(timer(), textinput.Blink)
+	return tea.Batch(timer(), checkRelease(m.version), textinput.Blink)
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -76,11 +77,20 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.receiveStorage(v)
 	case progressUpdate:
 		m.applyProgress(v)
+	case checkedUpdate:
+		m.receiveUpdate(v)
+	case installedUpdate:
+		m.updates.installing = false
+		m.updates.installed = v.err == nil
+		if v.err != nil {
+			m.updates.message = clean(v.err.Error())
+		}
 	case tick:
 		if m.tab == 1 && m.scope == active && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
-		return m, tea.Batch(timer(), cmd, m.refreshStorage(false), m.pollProgress())
+		cmd = tea.Batch(timer(), cmd, m.refreshStorage(false), m.pollProgress(), m.checkAgain(false))
+		return m, cmd
 	case reply:
 		queued := m.afterLoad
 		m.afterLoad = tea.KeyMsg{}
@@ -98,7 +108,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		if v.err == api.ErrUnauthorized && m.token != "" {
-			m = model{orders: m.orders, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, note: "Session expired • sign in again"}
+			m = model{updates: m.updates, orders: m.orders, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, note: "Session expired • sign in again"}
 			cmd = m.edit("Password")
 			return m, cmd
 		}
