@@ -1,0 +1,53 @@
+package api
+
+func List(token string, tab int, id string) ([]Row, error) {
+	var r result
+	p := params{"page": 0, "rows": 100}
+	path := "/api/tasks/get-my-tasks"
+	if tab == 0 {
+		path = "/api/content/list-my-files-at"
+		p = params{}
+		if id != "" {
+			p["userFileHash"] = id
+		}
+	}
+	if tab == 2 {
+		path = "/api/tasks/get-task-history"
+	}
+	if err := request(token, path, p, &r); err != nil {
+		return nil, err
+	}
+	if tab == 0 {
+		return r.Files, nil
+	}
+	rows := append(r.ActiveTasks, r.FailedTasks...)
+	if tab == 2 {
+		rows = r.CompletedTasks
+	}
+	for i, v := range rows {
+		// Tasks report percentages, while file progress is a fraction.
+		rows[i].Progress = v.Progress / 100
+		rows[i].Failed = tab == 1 && i >= len(r.ActiveTasks)
+		rows[i].Name = v.TaskName
+		if v.TaskName == "" {
+			rows[i].Name = v.TorrentName
+		}
+		rows[i].SizeInBytes = max(v.TotalSizeBytes, v.SizeInBytes)
+	}
+	return rows, nil
+}
+
+func AddMagnet(token, uri string) error {
+	return request(token, "/api/tasks/accept-user-task", params{"magnetURL": uri, "files": []string{}}, nil)
+}
+func DownloadLink(token string, f Row) (string, error) {
+	path := "initiate-download"
+	p := params{"selectedID": f.UserFileHash}
+	if !f.File {
+		path = "initiate-zip-download"
+		p = params{"selectedIDs": []string{f.UserFileHash}}
+	}
+	var link string
+	err := request(token, "/api/content/"+path, p, &link)
+	return link, err
+}

@@ -1,0 +1,126 @@
+package tui
+
+import (
+	"fmt"
+	l "github.com/charmbracelet/lipgloss"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+type palette struct{ name, primary, secondary, dim, ink string }
+
+var themes = []palette{
+	{"atelier", "#69C49B", "#5EBFD1", "#96ADA9", "#102722"},
+	{"linear", "#A5A1FF", "#66E0BD", "#9599B4", "#141526"},
+	{"nord", "#88C0D0", "#EBCB8B", "#93A4BD", "#242D3B"},
+	{"dracula", "#BD93F9", "#FF79C6", "#99A4CB", "#282A36"},
+	{"catppuccin", "#89DCEB", "#CBA6F7", "#A6ADC8", "#1E1E2E"},
+	{"tokyo-night", "#7AA2F7", "#BB9AF7", "#929FC5", "#1A1B26"},
+	{"rose-pine", "#9CCFD8", "#EBBCBA", "#A39EBA", "#191724"},
+	{"one-dark", "#61AFEF", "#98C379", "#949BA8", "#282C34"},
+	{"gruvbox", "#FABD2F", "#B8BB26", "#BDAE93", "#282828"},
+	{"forest", "#50D890", "#42C8C6", "#92B4A0", "#10281F"},
+	{"kanagawa", "#7E9CD8", "#E6C384", "#A6A69C", "#1F1F28"},
+	{"everforest", "#A7C080", "#E69875", "#9DAFA4", "#2D353B"},
+	{"monochrome", "#ECECEC", "#BBBBBB", "#999999", "#141414"},
+	{"ansi", "6", "3", "7", "0"},
+	{"solarized", "#2AA198", "#B58900", "#93A1A1", "#002B36"},
+	{"monokai", "#A6E22E", "#F92672", "#ADAFA4", "#272822"},
+	{"ayu", "#FFB454", "#59C2FF", "#99A4B3", "#0D1017"},
+	{"github", "#58A6FF", "#56D364", "#A1ABB7", "#0D1117"},
+	{"ocean", "#65DBFF", "#609BFF", "#92AACA", "#0F1B2D"},
+	{"sunset", "#FF9470", "#FFD277", "#C5A2AF", "#271821"},
+	{"paper", "#005A77", "#983156", "#586773", "#FFFFFF"},
+}
+
+func (p palette) styles() (l.Style, l.Style, l.Style, l.Style) {
+	return color(p.primary).Bold(true), color(p.secondary).Bold(true), color(p.dim), color(p.ink).Background(l.Color(p.primary)).Bold(true)
+}
+
+func themePath() string {
+	d, e := os.UserConfigDir()
+	if e != nil {
+		return ""
+	}
+	return filepath.Join(d, "torrentcheap-tui", "theme")
+}
+
+func readTheme() int {
+	b, _ := os.ReadFile(themePath())
+	for i, p := range themes {
+		if strings.TrimSpace(string(b)) == p.name {
+			return i
+		}
+	}
+	return 0
+}
+
+func saveTheme(i int) error {
+	f := themePath()
+	if e := os.MkdirAll(filepath.Dir(f), 0700); e != nil {
+		return e
+	}
+	return os.WriteFile(f, []byte(themes[i].name+"\n"), 0600)
+}
+
+func (m model) dialog() string {
+	p := themes[m.theme]
+	a, b, d, sel := p.styles()
+	w := min(m.w-10, 56)
+	body := []string{a.Render("Keyboard shortcuts"), "",
+		"1 / 2 / 3    Files, transfers, history",
+		"j / k        Move down or up",
+		"Enter / ←    Open or return",
+		"c            Copy file or ZIP link",
+		"/            Filter this list",
+		"a            Add a magnet",
+		"r            Refresh",
+		"m            Toggle compact mode",
+		"t            Preview themes",
+		"q            Quit", "", "Esc          Close"}
+	if m.panel == "themes" {
+		n := min(len(themes), m.h-8)
+		start := max(0, min(m.theme-n/2, len(themes)-n))
+		body = []string{a.Render("Themes") + d.Render(fmt.Sprintf("    %02d / %02d", m.theme+1, len(themes))), "", a.Render("  ↓  ") + a.Render(strings.Repeat("━", w-15)) + d.Render("┄┄┄┄") + b.Render("  72%"), ""}
+		for i := start; i < start+n; i++ {
+			x, y, z, _ := themes[i].styles()
+			name := fit("  "+themes[i].name, w-12)
+			if i == m.theme {
+				name = sel.Render(fit("› "+themes[i].name, w-12))
+			}
+			mark := "  "
+			if i == m.saved {
+				mark = " ✓"
+			}
+			body = append(body, name+"  "+x.Render("██")+" "+y.Render("██")+" "+z.Render("██")+mark)
+		}
+		body = append(body, "", d.Render("↑↓ preview   Enter save   Esc cancel"))
+	}
+	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(p.secondary)).Padding(0, 2).Width(w + 4)
+	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(body, "\n")))
+}
+
+func (m *model) panelKey(k string) {
+	if m.panel == "help" {
+		m.panel = ""
+		return
+	}
+	switch k {
+	case "down", "j", "tab":
+		m.theme = (m.theme + 1) % len(themes)
+	case "up", "k", "shift+tab":
+		m.theme = (m.theme + len(themes) - 1) % len(themes)
+	case "enter":
+		m.panel = ""
+		if saveTheme(m.theme) != nil {
+			m.note = "Could not save theme"
+		} else {
+			m.saved = m.theme
+			m.note = "Theme saved • " + themes[m.theme].name
+		}
+	case "esc", "q", "t":
+		m.panel = ""
+		m.theme = m.saved
+	}
+}

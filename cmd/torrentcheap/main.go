@@ -1,0 +1,26 @@
+package main
+
+import (
+	"fmt"
+	tea "github.com/charmbracelet/bubbletea"
+	"os"
+	"torrentcheap-tui/internal/keyring"
+	"torrentcheap-tui/internal/tui"
+)
+
+func main() {
+
+	if len(os.Args) == 2 && os.Args[1] == "--logout" {
+		if err := keyring.Clear(); err != nil {
+			fmt.Fprintln(os.Stderr, "Could not clear saved session")
+			os.Exit(1)
+		}
+		fmt.Println("Saved session removed")
+		return
+	}
+	m := tui.New(os.Getenv("TC_EMAIL"))
+	if _, e := tea.NewProgram(m, tea.WithAltScreen()).Run(); e != nil {
+		fmt.Fprintln(os.Stderr, e)
+		os.Exit(1)
+	}
+}
