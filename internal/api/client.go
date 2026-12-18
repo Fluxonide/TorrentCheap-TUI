@@ -11,6 +11,7 @@ import (
 )
 
 type Row struct {
+	Completed                                             bool            `json:"-"`
 	TaskID                                                json.RawMessage `json:"taskId"`
 	Name, UserFileHash, TaskName, TorrentName, TaskStatus string
 	File                                                  bool

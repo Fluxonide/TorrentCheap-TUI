@@ -27,6 +27,7 @@ func List(token string, tab int, id string) ([]Row, error) {
 	for i, v := range rows {
 		// Tasks report percentages, while file progress is a fraction.
 		rows[i].Progress = v.Progress / 100
+		rows[i].Completed = tab == 2
 		rows[i].Failed = tab == 1 && i >= len(r.ActiveTasks)
 		rows[i].Name = v.TaskName
 		if v.TaskName == "" {
