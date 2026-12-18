@@ -1,0 +1,76 @@
+package tui
+
+import (
+	tea "github.com/charmbracelet/bubbletea"
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+	"torrentcheap-tui/internal/api"
+)
+
+func TestManagement(t *testing.T) {
+	old, oldOpen := http.DefaultTransport, openBrowser
+	defer func() { http.DefaultTransport = old; openBrowser = oldOpen }()
+	opened := false
+	openBrowser = func(link string) error { opened = link == "https://example.com/file"; return nil }
+	for _, tc := range []struct {
+		tab                    int
+		key, input, path, body string
+	}{
+		{0, "x", "", "delete-user-files", `{"userFileHashes":["abc"]}`},
+		{1, "x", "", "stop-task", `{"taskId":42}`},
+		{2, "x", "", "delete-task-history", `{"taskIds":[42]}`},
+		{0, "n", "Foo", "create-folder", `{"name":"Foo","parentUserFileHash":null}`},
+		{0, "e", "Foo", "rename-user-file", `{"newName":"Foo","userFileHash":"abc"}`},
+		{0, "a", "https://example.com/test", "accept-user-task", `{"link":"https://example.com/test"}`},
+		{0, "d", "", "initiate-download", `{"selectedID":"abc"}`},
+	} {
+		called := false
+		http.DefaultTransport = transport(func(r *http.Request) (*http.Response, error) {
+			b, _ := io.ReadAll(r.Body)
+			if !strings.HasSuffix(r.URL.Path, tc.path) || string(b) != tc.body {
+				t.Fatalf("%s %s", r.URL.Path, b)
+			}
+			called = true
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"result":"https://example.com/file"}`))}, nil
+		})
+		m := model{w: 80, h: 24, tab: tc.tab, token: "demo", rows: []api.Row{{File: true, UserFileHash: "abc", TaskID: []byte("42")}}}
+		press := func(s string) tea.Cmd {
+			k := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
+			if s == "enter" {
+				k.Type = tea.KeyEnter
+			}
+			next, cmd := m.Update(k)
+			m = next.(model)
+			return cmd
+		}
+		press("o")
+		cmd := press(tc.key)
+		if tc.key == "x" {
+			if cmd != nil || m.panel != "confirm" || press("enter") != nil {
+				t.Fatal("missing confirmation")
+			}
+			press("n")
+			if m.panel != "" {
+				t.Fatal("cancel")
+			}
+			press("x")
+			cmd = press("y")
+		}
+		if tc.input != "" {
+			m.input.SetValue(tc.input)
+			cmd = press("enter")
+		}
+		if cmd == nil {
+			t.Fatal(tc.path)
+		}
+		r := cmd().(reply)
+		if !called || r.err != nil {
+			t.Fatal(tc.path, r.err)
+		}
+	}
+	if !opened {
+		t.Fatal("browser download")
+	}
+}

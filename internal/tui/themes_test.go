@@ -26,7 +26,7 @@ func TestPaletteSelection(t *testing.T) {
 func TestLayout(t *testing.T) {
 	for _, w := range []int{48, 54, 66, 80, 144} {
 		for _, h := range []int{16, 22, 24, 35} {
-			for _, panel := range []string{"", "themes", "help"} {
+			for _, panel := range []string{"", "themes", "help", "actions", "confirm"} {
 				for tab := 0; tab < 3; tab++ {
 					m := model{w: w, h: h, token: "demo", tab: tab, panel: panel, rows: make([]api.Row, 30), samples: []int64{1, 2, 3}}
 					for _, compact := range []bool{true, false} {
