@@ -20,3 +20,6 @@ func (m model) header(w int, title, tabs, badge string) string {
 	}
 	return align(title, badge) + middle + align(tabs, m.storageLine(w-l.Width(tabs)-1))
 }
+
+// The ring and arrows from logo.svg, sampled on a 20 × 12 braille grid.
+var logo = []string{"⠀⠀⣠⡴⠶⠶⢶⣶⢦⡄", "⢀⣴⣿⣰⣍⣙⠏⣿⠟⠁", "⠘⠷⠿⠷⠶⠶⠞⠋⠀⠀"}

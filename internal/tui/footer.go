@@ -56,9 +56,9 @@ func (m model) footerRows(rows []api.Row) [2][]option {
 	if home && m.filter != "" {
 		add(0, "esc", "[Esc] Clear")
 	} else if !home && m.tab == 0 && len(rows) > 0 {
-		if rows[m.pos].File {
+		if rows[m.pos].File && rows[m.pos].Ready() {
 			add(0, "d", "[d] Download")
-		} else {
+		} else if !rows[m.pos].File {
 			add(0, "enter", "[Enter] Open")
 		}
 	}

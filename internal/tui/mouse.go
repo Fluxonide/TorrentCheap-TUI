@@ -125,9 +125,6 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	offset := y - top - 1
 	if m.cards() {
 		offset = y - top
-		if m.hero() {
-			offset -= 4
-		}
 		if offset < 0 || offset%5 == 4 {
 			return m, nil
 		}

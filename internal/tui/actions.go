@@ -14,10 +14,13 @@ func (m model) options() []option {
 	rows := m.visible()
 	if m.tab == 0 {
 		if len(rows) > 0 {
-			if rows[m.pos].File {
+			if rows[m.pos].File && rows[m.pos].Ready() {
 				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"})
-			} else {
-				items = append(items, option{"l", "Open folder"}, option{"d", "Download folder ZIP"}, option{"c", "Copy ZIP link"})
+			} else if !rows[m.pos].File {
+				items = append(items, option{"l", "Open folder"})
+				if rows[m.pos].Ready() {
+					items = append(items, option{"d", "Download folder ZIP"}, option{"c", "Copy ZIP link"})
+				}
 			}
 		}
 		if len(m.stack) > 0 {

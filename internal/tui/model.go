@@ -12,6 +12,8 @@ import (
 )
 
 type model struct {
+	generation                       uint64
+	polling                          bool
 	afterLoad                        tea.KeyMsg
 	loading                          bool
 	orders                           [len(sortViews)]sortOrder
@@ -32,7 +34,6 @@ type model struct {
 	theme, saved                     int
 	panel                            string
 	compact                          bool
-	samples                          []int64
 	refresh, warning                 string
 	w, h, tab, pos                   int
 	input                            textinput.Model
@@ -73,11 +74,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.clamp(len(m.visible()))
 	case storageResult:
 		m.receiveStorage(v)
+	case progressUpdate:
+		m.applyProgress(v)
 	case tick:
 		if m.tab == 1 && m.scope == active && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
-		return m, tea.Batch(timer(), cmd, m.refreshStorage(false))
+		return m, tea.Batch(timer(), cmd, m.refreshStorage(false), m.pollProgress())
 	case reply:
 		queued := m.afterLoad
 		m.afterLoad = tea.KeyMsg{}
@@ -120,16 +123,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m.key(queued)
 			}
 			cmd = m.refreshStorage(false)
-			if m.tab == 1 && m.scope == active {
-				if len(m.visible()) == 0 {
-					m.samples = nil
-				} else {
-					m.samples = append(m.samples, rate(v.rows))
-				}
-				if len(m.samples) > 180 {
-					m.samples = m.samples[1:]
-				}
-			}
 
 		}
 	case tea.MouseMsg:

@@ -115,6 +115,10 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.stack = append(m.stack, f)
 				cmd = m.load(true)
 			} else if k == "c" || k == "enter" || k == "d" {
+				if !f.Ready() {
+					m.note = notReadyNote
+					return m, nil
+				}
 				m.busy = true
 				cmd = m.download(f, k == "d")
 			}

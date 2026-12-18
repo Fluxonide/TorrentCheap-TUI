@@ -6,6 +6,8 @@ import (
 )
 
 func (m *model) load(reset bool) tea.Cmd {
+	m.generation++
+	m.polling = false
 	if reset {
 		m.pending = nil
 		m.rows, m.matches = nil, nil

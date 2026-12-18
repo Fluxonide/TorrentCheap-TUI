@@ -16,9 +16,6 @@ func (m model) bodyHeight() int {
 func (m model) cards() bool { return m.tab == 1 && m.scope != completed }
 func (m model) pageSize() int {
 	if m.cards() {
-		if m.hero() {
-			return max(1, (m.bodyHeight()-3)/5)
-		}
 		return max(1, (m.bodyHeight()+1)/5)
 	}
 	return max(1, m.bodyHeight()-1)
