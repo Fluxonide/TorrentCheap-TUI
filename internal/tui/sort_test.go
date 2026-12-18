@@ -48,7 +48,7 @@ func TestSort(t *testing.T) {
 func TestSortClicks(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	m := navModel()
-	for _, label := range []string{"s Sort by", "Name", "Descending", "Enter apply"} {
+	for _, label := range []string{"[s] Sort by", "Name", "Descending", "[Enter] Apply"} {
 		found := false
 		for y, line := range strings.Split(ansi.Strip(m.View()), "\n") {
 			if i := strings.Index(line, label); i >= 0 {

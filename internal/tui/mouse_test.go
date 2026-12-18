@@ -28,7 +28,7 @@ func TestPointer(t *testing.T) {
 		if m.pos != 1 || m.busy {
 			t.Fatal("file selection")
 		}
-		click("t theme")
+		click("[t] Theme")
 		click("nord")
 		if m.theme != 2 || m.panel != "" {
 			t.Fatal("theme")

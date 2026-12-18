@@ -96,7 +96,7 @@ func TestConfirmNavigation(t *testing.T) {
 		if m.choice != want || cmd != nil || m.panel != "confirm" {
 			t.Fatalf("unexpected focus after %v", k)
 		}
-		label := []string{"▸ Esc cancel", "▸ [y] Confirm"}[want]
+		label := []string{"▸ [Esc] Cancel", "▸ [y] Confirm"}[want]
 		if !strings.Contains(m.View(), label) {
 			t.Fatal(label)
 		}
