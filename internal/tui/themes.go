@@ -69,9 +69,9 @@ func (m model) dialog() string {
 	a, b, d, sel := p.styles()
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
-		"1 / 2 / 3    Files, transfers, history",
-		"j / k        Move down or up",
-		"Enter / ←    Open or return",
+		"Tab / ⇧Tab   Next / previous tab",
+		"↑ ↓ / j k    Move selection",
+		"→ / ←        Open or go back",
 		"o            Actions for selection",
 		"/            Filter this list",
 		"a            Add magnet or URL",
@@ -81,7 +81,7 @@ func (m model) dialog() string {
 		"q            Quit", "", "Esc          Close"}
 	if m.panel == "themes" {
 		n := min(len(themes), m.h-8)
-		start := max(0, min(m.theme-n/2, len(themes)-n))
+		start := viewport(m.themeTop, m.theme, len(themes), n)
 		body = []string{a.Render("Themes") + d.Render(fmt.Sprintf("    %02d / %02d", m.theme+1, len(themes))), "", a.Render("  ↓  ") + a.Render(strings.Repeat("━", w-15)) + d.Render("┄┄┄┄") + b.Render("  72%"), ""}
 		for i := start; i < start+n; i++ {
 			x, y, z, _ := themes[i].styles()
@@ -107,9 +107,17 @@ func (m *model) panelKey(k string) {
 		return
 	}
 	switch k {
-	case "down", "j", "tab":
+	case "home":
+		m.theme = 0
+	case "end":
+		m.theme = len(themes) - 1
+	case "pgdown":
+		m.theme = min(len(themes)-1, m.theme+max(1, m.h-8))
+	case "pgup":
+		m.theme = max(0, m.theme-max(1, m.h-8))
+	case "down", "j", "tab", "right":
 		m.theme = (m.theme + 1) % len(themes)
-	case "up", "k", "shift+tab":
+	case "up", "k", "shift+tab", "left":
 		m.theme = (m.theme + len(themes) - 1) % len(themes)
 	case "enter":
 		m.panel = ""
@@ -123,4 +131,5 @@ func (m *model) panelKey(k string) {
 		m.panel = ""
 		m.theme = m.saved
 	}
+	m.themeTop = viewport(m.themeTop, m.theme, len(themes), m.h-8)
 }

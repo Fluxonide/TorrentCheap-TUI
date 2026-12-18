@@ -15,12 +15,15 @@ func searchPhrase(s string) string {
 }
 
 func (m model) visible() []api.Row {
+	if m.matches != nil {
+		return m.matches
+	}
 	query := strings.ToLower(strings.TrimSpace(m.filter))
 	if query == "" {
 		return m.rows
 	}
 	phrase := searchPhrase(query)
-	var matches []api.Row
+	matches := make([]api.Row, 0)
 	for _, r := range m.rows {
 		name := strings.ToLower(r.Name)
 		if strings.Contains(name, query) || (phrase != "" && strings.Contains(searchPhrase(name), phrase)) {
@@ -28,4 +31,21 @@ func (m model) visible() []api.Row {
 		}
 	}
 	return matches
+}
+
+func (m *model) updateFilter() {
+	if m.mode == "Filter" && m.input.Value() != m.filter {
+		m.setFilter(m.input.Value())
+		m.pos, m.top = 0, 0
+	}
+}
+
+// A list snapshot is immutable until the next load. Reuse the matches for
+// cursor movement, mouse hit testing, and redraws between edits.
+func (m *model) setFilter(value string) {
+	m.filter = value
+	m.matches = nil
+	if strings.TrimSpace(value) != "" {
+		m.matches = m.visible()
+	}
 }

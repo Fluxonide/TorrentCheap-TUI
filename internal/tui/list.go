@@ -11,7 +11,7 @@ import (
 func (m model) content(a []api.Row, w int) ([]string, string) {
 	mint, _, muted, focus := themes[m.theme].styles()
 	n := m.pageSize()
-	start := max(0, min(m.pos-n/2, len(a)-n))
+	start := viewport(m.top, m.pos, len(a), n)
 	lines := []string{}
 	if m.hero() {
 		lines = m.dashboard(w)
@@ -44,11 +44,9 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 			if i < len(a) {
 				f := a[i]
 				icon := "  "
-				if !f.File {
-					icon = "▹ "
-				}
-				if m.tab != 0 {
-					icon = "↓ "
+				label := f.Name
+				if m.tab == 0 && !f.File {
+					label += "/"
 				}
 				p := min(1., max(0., f.Progress))
 				status := fmt.Sprintf("%4.0f%%", p*100)
@@ -62,7 +60,10 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 					b := int(p * 8)
 					status = strings.Repeat("━", b) + strings.Repeat("┄", 8-b) + " " + status
 				}
-				name := fit(icon+f.Name, w-l.Width(status)-16)
+				if i == m.pos {
+					icon = "▸ "
+				}
+				name := fit(icon+label, w-l.Width(status)-16)
 				bytes := fmt.Sprintf("%12s  ", size(f.SizeInBytes))
 				if i == m.pos {
 					line = focus.Render(name + bytes + status + " ⋮")

@@ -77,16 +77,15 @@ func (m model) View() string {
 			path += fmt.Sprintf("   Failed (%d)", len(a)-active)
 		}
 	}
-	for _, f := range m.stack {
-		path += " / " + f.Name
+	if m.tab == 0 {
+		for _, f := range m.stack {
+			path += " / " + f.Name
+		}
 	}
 	if m.filter != "" {
 		path += "   / " + m.filter
 	}
-	count := fmt.Sprintf("%d items", len(a))
-	if m.tab == 1 {
-		count = "Live • 10s"
-	}
+	count := m.countLabel(len(a))
 	head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
 	lines, detail := m.content(a, w)
 	help := "a add  / find  t theme  m mode  ? help  q quit"
@@ -112,6 +111,9 @@ func (m model) View() string {
 	if m.mode != "" {
 		sub = m.mode + "  " + m.input.View()
 		help = "Enter apply   Esc cancel"
+		if m.mode == "Filter" {
+			help = "↑↓ move   Enter apply   Esc cancel"
+		}
 		if m.mode == "Magnet" {
 			sub = "Magnet / URL  " + m.input.View()
 			help = "Enter queue all files   Esc cancel"
@@ -121,4 +123,15 @@ func (m model) View() string {
 		detail = note
 	}
 	return " " + head + "\n " + muted.Render(strings.Repeat("─", w)) + "\n" + strings.Join(lines, "\n") + "\n " + muted.Render(strings.Repeat("─", w)) + "\n " + mint.Render(fit(detail, w)) + "\n\n " + ansi.Truncate(sub, w, "…") + "\n " + muted.Render(ansi.Truncate(help, w, "…"))
+}
+
+func (m model) countLabel(n int) string {
+	if m.tab == 1 {
+		return "Live • 10s"
+	}
+
+	if n == 0 {
+		return "0 items"
+	}
+	return fmt.Sprintf("%d / %d", m.pos+1, n)
 }

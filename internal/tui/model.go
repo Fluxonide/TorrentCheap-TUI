@@ -12,6 +12,13 @@ import (
 )
 
 type model struct {
+	matches                          []api.Row
+	top, themeTop                    int
+	parents                          []bookmark
+	tabs                             [3]bookmark
+	pending                          *bookmark
+	beforeSearch                     bookmark
+	refreshing                       bool
 	choice                           int
 	version                          string
 	lastWheel                        time.Time
@@ -47,13 +54,15 @@ func (m model) Init() tea.Cmd {
 
 func (m *model) load(reset bool) tea.Cmd {
 	if reset {
-		m.rows = nil
+		m.pending = nil
+		m.rows, m.matches = nil, nil
 		m.filter = ""
-		m.pos = 0
+		m.pos, m.top = 0, 0
 	}
 	m.busy = true
+	m.refreshing = !reset && len(m.rows) > 0
 	id := ""
-	if len(m.stack) > 0 {
+	if m.tab == 0 && len(m.stack) > 0 {
 		id = m.stack[len(m.stack)-1].UserFileHash
 	}
 	token, tab := m.token, m.tab
@@ -78,14 +87,19 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.w = v.Width
 		m.h = v.Height
-		m.input.Width = max(12, m.w-20)
+		m.input.Width = max(12, m.w-24)
+		if m.token == "" {
+			m.input.Width = min(m.input.Width, 50)
+		}
+		m.themeTop = viewport(m.themeTop, m.theme, len(themes), m.h-8)
+		m.clamp(len(m.visible()))
 	case tick:
 		if m.tab == 1 && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
 		return m, tea.Batch(timer(), cmd)
 	case reply:
-		m.busy = false
+		m.busy, m.refreshing = false, false
 		m.note = v.note
 		if v.auth.Access != "" && (v.err == nil || v.loaded) {
 			m.token, m.refresh, m.email = v.auth.Access, v.auth.Refresh, v.auth.Email
@@ -108,14 +122,20 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else if v.reload {
 			cmd = m.load(false)
 		} else if v.loaded {
+			b := m.location()
+			if m.pending != nil {
+				b = *m.pending
+				m.pending = nil
+			}
 			m.rows = v.rows
+			m.restoreLocation(b)
 			if m.tab == 1 {
 				m.samples = append(m.samples, rate(v.rows))
 				if len(m.samples) > 180 {
 					m.samples = m.samples[1:]
 				}
 			}
-			m.pos = min(m.pos, max(0, len(m.visible())-1))
+
 		}
 	case tea.MouseMsg:
 		return m.mouse(v)
@@ -124,6 +144,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	default:
 		if m.mode != "" && !m.busy {
 			m.input, cmd = m.input.Update(msg)
+			m.updateFilter()
 		}
 	}
 	return m, cmd

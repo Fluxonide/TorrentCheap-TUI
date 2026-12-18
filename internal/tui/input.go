@@ -11,7 +11,7 @@ import (
 func (m *model) edit(mode string) tea.Cmd {
 	m.mode = mode
 	m.input = textinput.New()
-	m.input.Width = max(12, m.w-20)
+	m.input.Width = max(12, m.w-24)
 	m.input.Prompt = "› "
 	if mode == "Password" {
 		m.input.EchoMode = textinput.EchoPassword
@@ -20,7 +20,9 @@ func (m *model) edit(mode string) tea.Cmd {
 		m.input.SetValue(m.email)
 	}
 	if mode == "Filter" {
+		m.beforeSearch = m.location()
 		m.input.SetValue(m.filter)
+		m.input.CursorEnd()
 	}
 	return m.input.Focus()
 }
@@ -28,6 +30,15 @@ func (m *model) edit(mode string) tea.Cmd {
 func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := msg.String()
+	if m.mode == "Filter" {
+		switch k {
+		case "up", "down", "pgup", "pgdown":
+			m.move(k)
+			return m, nil
+		case "esc":
+			m.restoreLocation(m.beforeSearch)
+		}
+	}
 	if k == "esc" {
 		switch m.mode {
 		case "Email":
@@ -55,8 +66,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				cmd = func() tea.Msg { t, e := api.Login(m.email, s); return reply{auth: t, err: e} }
 			}
 		case "Filter":
-			m.filter = s
-			m.pos = 0
+			m.updateFilter()
 			m.mode = ""
 		case "Rename", "Folder":
 			s = strings.TrimSpace(s)
@@ -96,6 +106,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	} else {
 		m.input, cmd = m.input.Update(msg)
+		m.updateFilter()
 	}
 	return m, cmd
 }

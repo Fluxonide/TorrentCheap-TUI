@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"fmt"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 	"strings"
@@ -19,7 +18,7 @@ func hit(line, label string, x int) bool {
 }
 
 func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
-	if ev.Action != tea.MouseActionPress || m.w < 48 || m.h < 16 || m.busy {
+	if ev.Action != tea.MouseActionPress || m.w < 48 || m.h < 16 || (m.busy && !(m.refreshing && (ev.Button == tea.MouseButtonWheelUp || ev.Button == tea.MouseButtonWheelDown))) {
 		return m, nil
 	}
 	press := func(k string) (tea.Model, tea.Cmd) {
@@ -104,15 +103,18 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	if y == top-2 && m.tab == 0 {
 		if hit(line, "My files", x) {
-			return press("1")
+			if len(m.stack) > 0 {
+				cmd := m.parent(0)
+				return m, cmd
+			}
+			return press("esc")
 		}
 		start := 1 + len("My files")
 		for i, f := range m.stack {
 			start += 3
 			end := start + ansi.StringWidth(clean(f.Name))
-			if x >= start && x < end && x < 1+ansi.StringWidth(strings.TrimRight(line, " "))-len(fmt.Sprintf("%d items", len(m.visible()))) {
-				m.stack = m.stack[:i+1]
-				cmd := m.load(true)
+			if x >= start && x < end && x < 1+ansi.StringWidth(strings.TrimRight(line, " "))-len(m.countLabel(len(m.visible()))) {
+				cmd := m.parent(i + 1)
 				return m, cmd
 			}
 			start = end
@@ -135,7 +137,7 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	}
 	rows := m.visible()
 	n := m.pageSize()
-	index := max(0, min(m.pos-n/2, len(rows)-n)) + offset
+	index := viewport(m.top, m.pos, len(rows), n) + offset
 	if offset < 0 || offset >= n || index >= len(rows) {
 		return m, nil
 	}

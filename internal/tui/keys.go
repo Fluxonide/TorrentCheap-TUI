@@ -16,12 +16,18 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 	if m.busy {
+		if m.refreshing {
+			m.move(k)
+		}
 		return m, nil
 	}
 	if m.mode != "" {
 		return m.inputKey(v)
 	}
 	m.note = ""
+	if m.move(k) {
+		return m, nil
+	}
 	a := m.visible()
 	switch k {
 	case "o", " ":
@@ -30,6 +36,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "x", "delete":
 		if len(a) > 0 && (m.tab != 1 || !a[m.pos].Failed) {
 			m.panel = "confirm"
+			m.choice = 0
 		}
 	case "n":
 		if m.tab == 0 {
@@ -47,14 +54,8 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.panel = "help"
 	case "m":
 		m.compact = !m.compact
-	case "tab", "1", "2", "3":
-		m.tab = (m.tab + 1) % 3
-		if k != "tab" {
-			m.tab = int(k[0] - '1')
-		}
-		m.stack = nil
-		m.samples = nil
-		cmd = m.load(true)
+	case "tab", "shift+tab", "ctrl+right", "ctrl+left", "1", "2", "3":
+		cmd = m.switchTab(k)
 	case "r":
 		cmd = m.load(false)
 	case "/":
@@ -63,28 +64,21 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		cmd = m.edit("Magnet")
 	case "esc", "backspace", "left", "h":
 		if m.filter != "" {
-			m.filter = ""
-			m.pos = 0
-		} else if len(m.stack) > 0 {
-			m.stack = m.stack[:len(m.stack)-1]
-			cmd = m.load(true)
+			b := m.location()
+			b.filter = ""
+			m.restoreLocation(b)
+			return m, nil
+		} else if m.tab == 0 {
+			cmd = m.parent(len(m.stack) - 1)
 		}
-	case "up", "k":
-		m.pos--
-	case "down", "j":
-		m.pos++
-	case "pgdown":
-		m.pos += m.pageSize()
-	case "pgup":
-		m.pos -= m.pageSize()
-	case "g", "home":
-		m.pos = 0
-	case "G", "end":
-		m.pos = len(a) - 1
 	case "enter", "right", "l", "c", "d":
-		if len(a) > 0 && m.tab == 0 {
+		if len(a) > 0 && (m.tab != 0 || a[m.pos].File) && (k == "right" || k == "l" || k == "enter" && m.tab != 0) {
+			m.panel = "actions"
+			m.choice = 0
+		} else if len(a) > 0 && m.tab == 0 {
 			f := a[m.pos]
 			if !f.File && k != "c" && k != "d" {
+				m.parents = append(m.parents, m.location())
 				m.stack = append(m.stack, f)
 				cmd = m.load(true)
 			} else if k == "c" || k == "enter" || k == "d" {
@@ -94,7 +88,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	if !m.busy {
-		m.pos = max(0, min(m.pos, len(a)-1))
+		m.clamp(len(a))
 	}
 	return m, cmd
 }

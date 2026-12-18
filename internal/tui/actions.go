@@ -40,12 +40,20 @@ func (m model) actionDialog() string {
 		if m.tab == 0 && !m.visible()[m.pos].File {
 			warning = "Delete folder and ALL its contents?"
 		}
-		lines = append(lines, b.Render(warning), "", sel.Render(" Esc cancel ")+"    "+b.Render("[y] Confirm"))
+		buttons := []string{"Esc cancel", "[y] Confirm"}
+		for i, label := range buttons {
+			if i == m.choice {
+				buttons[i] = sel.Render("▸ " + label + " ")
+			} else {
+				buttons[i] = b.Render("  " + label + " ")
+			}
+		}
+		lines = append(lines, b.Render(warning), "", strings.Join(buttons, "    "), "", d.Render("← → choose   Enter select   Esc cancel"))
 	} else {
 		for i, o := range m.options() {
 			line := fit("  ["+o.key+"]  "+o.label, w)
 			if i == m.choice {
-				line = sel.Render(line)
+				line = sel.Render("▸ " + line[2:])
 			}
 			lines = append(lines, line)
 		}
@@ -56,12 +64,25 @@ func (m model) actionDialog() string {
 }
 
 func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
-	if k == "esc" || k == "q" || k == "n" && m.panel == "confirm" {
+	if k == "esc" || (k == "left" && m.panel != "confirm") || k == "q" || k == "n" && m.panel == "confirm" {
 		m.panel = ""
 		return m, nil
 	}
 	if m.panel == "confirm" {
-		if k != "y" {
+		switch k {
+		case "left", "up", "home":
+			m.choice = 0
+		case "right", "down", "end":
+			m.choice = 1
+		case "tab", "shift+tab":
+			m.choice = 1 - m.choice
+		case "enter":
+			if m.choice == 0 {
+				m.panel = ""
+				return m, nil
+			}
+		}
+		if k != "y" && k != "enter" {
 			return m, nil
 		}
 		f := m.visible()[m.pos]
@@ -79,12 +100,16 @@ func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
 	}
 	opts := m.options()
 	switch k {
-	case "j", "down":
+	case "home", "pgup":
+		m.choice = 0
+	case "end", "pgdown":
+		m.choice = len(opts) - 1
+	case "j", "down", "tab":
 		m.choice = (m.choice + 1) % len(opts)
-	case "k", "up":
+	case "k", "up", "shift+tab":
 		m.choice = (m.choice + len(opts) - 1) % len(opts)
 	default:
-		if k == "enter" {
+		if k == "enter" || k == "right" {
 			k = opts[m.choice].key
 		}
 		for _, o := range opts {
