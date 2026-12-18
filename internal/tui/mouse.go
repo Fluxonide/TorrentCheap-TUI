@@ -89,13 +89,10 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if y == len(lines)-3 && hit(line, m.updateNotice(), x) {
 		return press("u")
 	}
-	top := 6
-	if m.compact {
-		top = 4
-	}
-	if y == top-4 || (m.compact && y == 1) {
+	top := m.tabRow() + 3
+	if y == m.tabRow() {
 		for _, label := range tabLabels {
-			if hit(line, " "+label+" ", x) {
+			if hit(line, label, x) {
 				return press(label[1:2])
 			}
 		}
@@ -107,26 +104,19 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return press("2")
 	}
 	if y == top-2 && m.tab == 0 {
-		if hit(line, "My files", x) {
-			if len(m.stack) > 0 {
-				cmd := m.parent(0)
+		_, targets := m.breadcrumbs(m.countLabel(len(m.visible())))
+		for _, target := range targets {
+			if x-len(gutter) >= target.start && x-len(gutter) < target.end {
+				if len(m.stack) == 0 {
+					return press("esc")
+				}
+				cmd := m.parent(target.depth)
 				return m, cmd
 			}
-			return press("esc")
-		}
-		start := 1 + len("My files")
-		for i, f := range m.stack {
-			start += 3
-			end := start + ansi.StringWidth(clean(f.Name))
-			if x >= start && x < end && x < 1+ansi.StringWidth(strings.TrimRight(line, " "))-len(m.countLabel(len(m.visible()))) {
-				cmd := m.parent(i + 1)
-				return m, cmd
-			}
-			start = end
 		}
 		return m, nil
 	}
-	if y < top || y >= top+m.bodyHeight() || x < 1 || x > m.w-6 {
+	if y < top || y >= top+m.bodyHeight() || x < len(gutter) || x >= m.w-len(gutter) {
 		return m, nil
 	}
 	offset := y - top - 1
@@ -144,7 +134,7 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.pos = index
-	if !m.cards() && x >= m.w-7 {
+	if !m.cards() && x >= m.w-len(gutter)-2 {
 		return press("o")
 	}
 	if m.tab == 0 && !rows[index].File {

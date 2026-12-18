@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	tea "github.com/charmbracelet/bubbletea"
-	"strings"
 	"torrentcheap-tui/internal/api"
 )
 
@@ -48,9 +47,6 @@ func (m model) transferHeading(w, n int) string {
 		suffix = "[←] Back"
 	} else if n > 0 {
 		suffix = "Live • 10s"
-	}
-	if n == 0 && m.scope == active && strings.TrimSpace(m.filter) == "" {
-		return ""
 	}
 	return accent.Render(fit(label, w-len([]rune(suffix)))) + dim.Render(suffix)
 }

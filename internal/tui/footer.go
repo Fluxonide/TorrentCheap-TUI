@@ -10,7 +10,7 @@ import (
 // Use the same set of labels for rendering and mouse hit testing.
 func (m model) footerRows(rows []api.Row) [2][]option {
 	var buttons [2][]option
-	width := m.w - 6
+	width := m.contentWidth()
 	add := func(line int, key, label string) {
 		cost := ansi.StringWidth(label)
 		for _, item := range buttons[line] {
@@ -80,11 +80,12 @@ func (m model) footer(rows []api.Row) (string, string) {
 		var labels []string
 		for _, btn := range buttons {
 			label := btn.label
-			switch btn.key {
-			case "a", "o":
-				label = primary.Render(label)
-			case "s":
-				label = accent.Render(label)
+			if key, desc, ok := strings.Cut(label, " "); ok {
+				if i == 0 {
+					label = primary.Render(key) + " " + desc
+				} else {
+					label = accent.Render(key) + " " + dim.Render(desc)
+				}
 			}
 			labels = append(labels, label)
 		}
@@ -100,5 +101,5 @@ func (m model) footer(rows []api.Row) (string, string) {
 			lines[1] = "[↑↓] Move   " + lines[1]
 		}
 	}
-	return lines[0], dim.Render(lines[1])
+	return lines[0], lines[1]
 }

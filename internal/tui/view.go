@@ -16,7 +16,7 @@ func (m model) View() string {
 	if m.panel == "update" {
 		return m.updateDialog()
 	}
-	w := m.w - 6
+	w := m.contentWidth()
 	if m.panel == "actions" || m.panel == "confirm" {
 		return m.actionDialog()
 	}
@@ -26,9 +26,8 @@ func (m model) View() string {
 	if m.panel != "" {
 		return m.dialog()
 	}
-	mint, iris, muted, focus := themes[m.theme].styles()
-	title := mint.Render("TorrentCheap") + muted.Render(" "+m.version)
-	brand := mint.Render(logo[0] + "\n" + logo[1] + "\n" + logo[2])
+	mint, iris, muted, _ := themes[m.theme].styles()
+	title := mint.Render("Torrent") + iris.Render("Cheap") + muted.Render(" "+m.version)
 	note := m.note
 	if note == "" {
 		note = m.warning
@@ -37,16 +36,23 @@ func (m model) View() string {
 		note = "◌  Connecting…"
 	}
 	if m.token == "" {
-		box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(1, 2).Width(min(58, w))
+		width := min(58, w)
+		if !m.compact && w >= 68 {
+			width = 68
+		}
+		box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(1, 2).Width(width)
 		m.input.Width = min(50, w-9)
-		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(l.JoinHorizontal(l.Center, brand, "  "+title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Esc] Back  [Ctrl+C] Quit")))
+		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(m.signInBrand(width-4, title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Esc] Back  [Ctrl+C] Quit")))
 	}
 	tabs := ""
 	for i, s := range tabLabels {
+		if i > 0 {
+			tabs += "   "
+		}
 		if i == m.tab {
-			tabs += focus.Render(" " + s + " ")
+			tabs += mint.Underline(true).Render(s)
 		} else {
-			tabs += muted.Render(" " + s + " ")
+			tabs += muted.Render(s)
 		}
 	}
 	badge := iris.Render("● ") + muted.Render(themes[m.theme].name)
@@ -55,46 +61,34 @@ func (m model) View() string {
 	}
 	head := m.header(w, title, tabs, badge)
 	divider := muted.Render(strings.Repeat("─", w))
-	gap := "\n\n "
-	if m.compact {
-		gap = "\n "
-	}
 	a := m.visible()
 	if m.tab == 1 {
-		head += gap + m.transferHeading(w, len(a))
+		head += "\n" + m.transferHeading(w, len(a))
 	} else {
-		path := "My files"
-		for _, f := range m.stack {
-			path += " / " + f.Name
-		}
-		if m.filter != "" {
-			path += "   / " + m.filter
-		}
 		count := m.countLabel(len(a))
-		head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
+		path, _ := m.breadcrumbs(count)
+		head += "\n" + iris.Render(path) + muted.Render(count)
 	}
-	lines, detail := m.content(a, w)
+	lines := m.content(a, w)
 	sub, help := m.footer(a)
-	if m.warning != "" {
-		detail = m.warning
-	}
+
 	center := func(line string) string {
 		line = ansi.Truncate(line, w, "…")
 		return strings.Repeat(" ", max(0, (m.w-l.Width(line))/2)) + line
 	}
-	footer := []string{" " + divider, " " + mint.Render(fit(detail, w)), center(iris.Render(m.updateNotice())), center(sub), center(help)}
+	footer := []string{gutter + divider}
+	if m.warning != "" {
+		footer = append(footer, gutter+mint.Render(fit(m.warning, w)))
+	}
+	footer = append(footer, center(iris.Render(m.updateNotice())), center(sub), center(help))
 	m.overlayToast(footer)
 	return strings.Join([]string{
-		" " + head, " " + divider, strings.Join(lines, "\n"),
+		gutter + strings.ReplaceAll(head, "\n", "\n"+gutter), gutter + divider, gutter + strings.Join(lines, "\n"+gutter),
 		strings.Join(footer, "\n"),
 	}, "\n")
 }
 
 func (m model) countLabel(n int) string {
-	if m.tab == 1 {
-		return "Live • 10s"
-	}
-
 	if n == 0 {
 		return "0 items"
 	}

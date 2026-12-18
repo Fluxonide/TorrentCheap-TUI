@@ -1,17 +1,19 @@
 package tui
 
 import (
-	"torrentcheap-tui/internal/api"
-
 	"fmt"
 	"strings"
+
+	"github.com/charmbracelet/x/ansi"
+	"torrentcheap-tui/internal/api"
 )
 
 func (m model) bodyHeight() int {
-	if m.compact {
-		return m.h - 10
+	height := m.h - m.tabRow() - 8
+	if m.warning != "" {
+		height--
 	}
-	return m.h - 12
+	return height
 }
 func (m model) cards() bool { return m.tab == 1 && m.scope != completed }
 func (m model) pageSize() int {
@@ -57,7 +59,7 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	status = strings.ToUpper(string(r[0])) + string(r[1:])
 	p := min(1., max(0., f.Progress))
 	filled := int(p * float64(w-10))
-	bar := mint.Render(strings.Repeat("█", filled)) + muted.Render(strings.Repeat("░", w-10-filled))
+	bar := mint.Render(strings.Repeat("━", filled)) + muted.Render(strings.Repeat("┄", w-10-filled))
 	total := "—"
 	if f.SizeInBytes > 0 {
 		total = transferSize(f.SizeInBytes)
@@ -69,5 +71,5 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	} else if f.Failed {
 		metrics = "Failed"
 	}
-	return []string{" " + name, "   " + iris.Render(fit(status, w-2-len(amount))) + amount, "   " + bar + mint.Render(fmt.Sprintf("  %5.1f%%", p*100)), "   " + muted.Render(metrics)}
+	return []string{name, "  " + iris.Render(fit(status, w-2-ansi.StringWidth(amount))) + amount, "  " + bar + mint.Render(fmt.Sprintf("  %5.1f%%", p*100)), "  " + muted.Render(ansi.Truncate(metrics, w-2, "…"))}
 }

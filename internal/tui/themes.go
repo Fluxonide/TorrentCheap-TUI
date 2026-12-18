@@ -115,8 +115,7 @@ func (m model) dialog() string {
 		}
 		body = append(body, "", d.Render("[↑↓] Preview [Enter] Save [Esc] Cancel"))
 	}
-	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(p.secondary)).Padding(0, 2).Width(w + 4)
-	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(body, "\n")))
+	return m.framedPanel(w, body)
 }
 
 func (m *model) panelKey(k string) {

@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	l "github.com/charmbracelet/lipgloss"
 	"torrentcheap-tui/internal/api"
 )
 
@@ -139,6 +138,5 @@ func (m model) sortDialog() string {
 		}
 	}
 	lines = append(lines, "", strings.Join(dirs, "    "), "", dim.Render("[←→] Order [Enter] Apply [Esc] Cancel"))
-	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(0, 2).Width(w + 4)
-	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(lines, "\n")))
+	return m.framedPanel(w, lines)
 }

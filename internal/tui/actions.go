@@ -2,7 +2,6 @@ package tui
 
 import (
 	tea "github.com/charmbracelet/bubbletea"
-	l "github.com/charmbracelet/lipgloss"
 	"strings"
 	"torrentcheap-tui/internal/api"
 )
@@ -79,8 +78,7 @@ func (m model) actionDialog() string {
 		}
 		lines = append(lines, "", d.Render("[↑↓] Move [Enter] Select [Esc] Close"))
 	}
-	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(0, 2).Width(w + 4)
-	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(lines, "\n")))
+	return m.framedPanel(w, lines)
 }
 
 func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
