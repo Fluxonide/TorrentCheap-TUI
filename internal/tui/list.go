@@ -24,13 +24,23 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 			}
 			lines = append(lines, themes[m.theme].transferCard(a[i], w, i == m.pos)...)
 		}
-		if len(a) == 0 && !m.busy {
-			lines = append(lines, "   No transfers")
+		if len(a) == 0 {
+			msg := "No active downloads"
+			if m.scope == failed {
+				msg = "No failed downloads"
+			}
+			if m.filter != "" {
+				msg = "No matches"
+			}
+			if m.busy && !m.refreshing {
+				msg = "Checking downloads…"
+			}
+			lines = append(lines, " "+muted.Render(msg))
 		}
 		for len(lines) < m.bodyHeight() {
 			lines = append(lines, "")
 		}
-		if len(a) > 0 {
+		if len(a) > 1 {
 			detail = fmt.Sprintf("%d / %d   %s", m.pos+1, len(a), a[m.pos].Name)
 		}
 	} else {

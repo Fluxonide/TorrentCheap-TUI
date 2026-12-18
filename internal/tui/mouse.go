@@ -92,7 +92,7 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		top = 4
 	}
 	if y == top-4 || (m.compact && y == 1) {
-		for _, label := range []string{"1 Files", "2 Transfers"} {
+		for _, label := range tabLabels {
 			if hit(line, " "+label+" ", x) {
 				return press(label[:1])
 			}
@@ -101,14 +101,8 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if y == 0 && hit(line, "● "+themes[m.theme].name, x) {
 		return press("t")
 	}
-	if y == top-2 && m.tab == 1 {
-		for i, name := range filterNames {
-			if hit(line, name, x) {
-				m.selectFilter(transferFilter(i))
-				break
-			}
-		}
-		return m, nil
+	if y == top-2 && m.tab == 1 && m.scope != active && hit(line, "← back", x) {
+		return press("2")
 	}
 	if y == top-2 && m.tab == 0 {
 		if hit(line, "My files", x) {

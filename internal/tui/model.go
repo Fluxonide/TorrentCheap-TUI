@@ -69,7 +69,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case storageResult:
 		m.receiveStorage(v)
 	case tick:
-		if m.tab == 1 && !m.busy && m.mode == "" && m.panel == "" {
+		if m.tab == 1 && m.scope == active && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
 		return m, tea.Batch(timer(), cmd, m.refreshStorage(false))
@@ -105,8 +105,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.rows = v.rows
 			m.restoreLocation(b)
 			cmd = m.refreshStorage(false)
-			if m.tab == 1 {
-				m.samples = append(m.samples, rate(v.rows))
+			if m.tab == 1 && m.scope == active {
+				if len(m.visible()) == 0 {
+					m.samples = nil
+				} else {
+					m.samples = append(m.samples, rate(v.rows))
+				}
 				if len(m.samples) > 180 {
 					m.samples = m.samples[1:]
 				}

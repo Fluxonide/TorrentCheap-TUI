@@ -69,7 +69,7 @@ func (m model) dialog() string {
 	a, b, d, sel := p.styles()
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
-		"Tab / ⇧Tab   Switch tabs", "← → filters  H completed transfers",
+		"Tab / ⇧Tab   Switch tabs", "H history    F failed downloads",
 		"↑ ↓ / j k    Move selection",
 		"→ / ←        Open or go back",
 		"o            Actions for selection",

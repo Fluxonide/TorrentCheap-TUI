@@ -101,7 +101,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.input.Reset()
 			cmd = func() tea.Msg {
 				e := api.AddSource(m.token, s)
-				return reply{note: "Queued • 2 for transfers", err: e, reload: m.tab == 1}
+				return reply{note: "Queued • 2 for Downloads", err: e, reload: m.tab == 1}
 			}
 		}
 	} else {

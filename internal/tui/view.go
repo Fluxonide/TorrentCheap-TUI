@@ -7,6 +7,8 @@ import (
 	"strings"
 )
 
+var tabLabels = [...]string{"1 Files", "2 Downloads"}
+
 func (m model) View() string {
 	if m.w < 48 || m.h < 16 {
 		return " Resize to 48 × 16 or larger • Ctrl+C exits"
@@ -34,7 +36,7 @@ func (m model) View() string {
 		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(l.JoinHorizontal(l.Center, brand, "  "+title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("Enter continue   Esc back   Ctrl+C quit")))
 	}
 	tabs := ""
-	for i, s := range []string{"1 Files", "2 Transfers"} {
+	for i, s := range tabLabels {
 		if i == m.tab {
 			tabs += focus.Render(" " + s + " ")
 		} else {
@@ -53,7 +55,7 @@ func (m model) View() string {
 	}
 	a := m.visible()
 	if m.tab == 1 {
-		head += gap + m.filterLine(w)
+		head += gap + m.transferHeading(w, len(a))
 	} else {
 		path := "My files"
 		for _, f := range m.stack {
@@ -78,17 +80,17 @@ func (m model) View() string {
 		sub = "o actions  d download  c ZIP/link  e rename  x delete  ← back"
 	}
 	if m.tab == 1 {
-		sub = "o actions  ← → filters"
-		if len(a) > 0 {
-			switch category(a[m.pos]) {
-			case active:
-				sub += "  x stop"
-			case completed:
-				sub += "  x remove entry"
-			}
+		sub = ""
+		if m.scope != active {
+			sub = "← back"
 		}
-		if w >= 54 {
-			sub += "  H completed"
+		if len(a) > 0 {
+			switch m.scope {
+			case active:
+				sub = "o actions  x stop"
+			case completed:
+				sub = "← back  x remove entry"
+			}
 		}
 	}
 	if m.mode != "" {

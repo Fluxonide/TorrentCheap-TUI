@@ -2,7 +2,7 @@ package tui
 
 import (
 	"fmt"
-	"github.com/charmbracelet/x/ansi"
+	tea "github.com/charmbracelet/bubbletea"
 	"strings"
 	"torrentcheap-tui/internal/api"
 )
@@ -10,13 +10,10 @@ import (
 type transferFilter int
 
 const (
-	all transferFilter = iota
-	active
+	active transferFilter = iota
 	completed
 	failed
 )
-
-var filterNames = []string{"All", "Active", "Completed", "Failed"}
 
 func category(r api.Row) transferFilter {
 	if r.Completed {
@@ -27,48 +24,33 @@ func category(r api.Row) transferFilter {
 	}
 	return active
 }
-func (m *model) selectFilter(f transferFilter) {
-	m.scope = f
-	m.pos, m.top = 0, 0
-	m.setFilter(m.filter)
+
+func (m *model) showTransfers(scope transferFilter) tea.Cmd {
+	if m.tab == 0 {
+		m.tabs[0] = m.location()
+	}
+	m.tab, m.scope = 1, scope
+	m.tabs[1] = bookmark{}
+	return m.load(true)
 }
 
-func (m model) filterLine(w int) string {
-	_, _, dim, focus := themes[m.theme].styles()
-	counts := [4]int{len(m.rows)}
-	for _, r := range m.rows {
-		counts[category(r)]++
+func (m model) transferHeading(w, n int) string {
+	_, accent, dim, _ := themes[m.theme].styles()
+	label := []string{"Active", "Completed", "Failed"}[m.scope]
+	if n > 0 {
+		label += fmt.Sprintf(" (%d)", n)
 	}
-	var labels []string
-	for i, name := range filterNames {
-		if i == int(active) || w >= 62 {
-			name += fmt.Sprintf(" (%d)", counts[i])
-		}
-		if transferFilter(i) == m.scope {
-			name = focus.Render("[" + name + "]")
-		} else {
-			name = dim.Render(" " + name + " ")
-		}
-		labels = append(labels, name)
-	}
-	line := strings.Join(labels, "")
-	if ansi.StringWidth(line) > w {
-		for i, name := range filterNames {
-			if transferFilter(i) == m.scope {
-				labels[i] = focus.Render("[" + name + "]")
-			} else {
-				labels[i] = dim.Render(" " + name + " ")
-			}
-		}
-		line = strings.Join(labels, "")
-	}
-	suffix := "Live • 10s"
 	if m.filter != "" {
-		suffix = "/ " + clean(m.filter)
+		label += " / " + m.filter
 	}
-	if space := w - ansi.StringWidth(line); space > 3 {
-		suffix = ansi.Truncate(suffix, space-1, "…")
-		line += strings.Repeat(" ", space-ansi.StringWidth(suffix)) + dim.Render(suffix)
+	suffix := ""
+	if m.scope != active {
+		suffix = "← back"
+	} else if n > 0 {
+		suffix = "Live • 10s"
 	}
-	return line
+	if n == 0 && m.scope == active && strings.TrimSpace(m.filter) == "" {
+		return ""
+	}
+	return accent.Render(fit(label, w-len([]rune(suffix)))) + dim.Render(suffix)
 }

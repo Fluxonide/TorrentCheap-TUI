@@ -12,7 +12,7 @@ import (
 var logo = []string{"⠀⠀⣠⡴⠶⠶⢶⣶⢦⡄", "⢀⣴⣿⣰⣍⣙⠏⣿⠟⠁", "⠘⠷⠿⠷⠶⠶⠞⠋⠀⠀"}
 
 func (m model) hero() bool {
-	return m.tab == 1 && (m.scope == all || m.scope == active) && !m.compact && m.h >= 22 && m.w >= 66
+	return m.tab == 1 && m.scope == active && len(m.visible()) > 0 && !m.compact && m.h >= 22 && m.w >= 66
 }
 func rate(rows []api.Row) int64 {
 	var speed int64

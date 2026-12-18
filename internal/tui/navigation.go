@@ -103,6 +103,10 @@ func (m *model) switchTab(k string) tea.Cmd {
 	if m.pending != nil {
 		m.tabs[m.tab] = *m.pending
 	}
+	if m.tab == 1 && m.scope != active {
+		m.tabs[1] = bookmark{}
+	}
+	m.scope = active
 	m.tab = next
 	return m.navigate(m.tabs[next])
 }

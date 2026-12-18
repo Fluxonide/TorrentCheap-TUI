@@ -28,27 +28,20 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.move(k) {
 		return m, nil
 	}
-	if k == "H" {
-		if m.tab == 0 {
-			m.scope = completed
-			m.tabs[1] = bookmark{}
-			cmd = m.switchTab("2")
-		} else {
-			m.setFilter("")
-			m.selectFilter(completed)
+	if k == "H" || k == "F" {
+		scope := completed
+		if k == "F" {
+			scope = failed
 		}
+		if m.tab == 1 && m.scope == scope {
+			scope = active
+		}
+		cmd = m.showTransfers(scope)
 		return m, cmd
 	}
-	if m.tab == 1 {
-		switch k {
-		case "left", "[", "right", "]":
-			delta := 1
-			if k == "left" || k == "[" {
-				delta = -1
-			}
-			m.selectFilter(transferFilter((int(m.scope) + delta + len(filterNames)) % len(filterNames)))
-			return m, nil
-		}
+	if m.tab == 1 && m.scope != active && (k == "2" || m.filter == "" && (k == "left" || k == "esc" || k == "backspace" || k == "h")) {
+		cmd = m.showTransfers(active)
+		return m, cmd
 	}
 	a := m.visible()
 	switch k {
