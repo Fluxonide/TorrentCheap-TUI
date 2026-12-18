@@ -18,6 +18,10 @@ func List(token string, tab int, id string) ([]Row, error) {
 		return nil, err
 	}
 	if tab == 0 {
+		// Keep the list browsable on status lookup failure. Unknown folders cannot generate links.
+		if err := folderStatus(token, r.Files); err == ErrUnauthorized {
+			return nil, err
+		}
 		return r.Files, nil
 	}
 	rows := append(r.ActiveTasks, r.FailedTasks...)
@@ -42,6 +46,9 @@ func AddMagnet(token, uri string) error {
 	return request(token, "/api/tasks/accept-user-task", params{"magnetURL": uri, "files": []string{}}, nil)
 }
 func DownloadLink(token string, f Row) (string, error) {
+	if !f.Ready() {
+		return "", ErrNotReady
+	}
 	path := "initiate-download"
 	p := params{"selectedID": f.UserFileHash}
 	if !f.File {

@@ -11,6 +11,8 @@ import (
 )
 
 type Row struct {
+	DownloadingStatus                                     string
+	FullyDownloaded                                       *bool
 	CreatedDateTime, ModifiedDateTime                     string
 	Completed                                             bool            `json:"-"`
 	TaskID                                                json.RawMessage `json:"taskId"`
