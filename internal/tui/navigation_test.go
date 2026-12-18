@@ -121,8 +121,14 @@ func TestRefreshArrows(t *testing.T) {
 
 func TestSingleSelectionArrow(t *testing.T) {
 	m := navModel()
-	for _, tab := range []int{0, 2} {
+	for _, tab := range []int{0, 1} {
 		m.tab = tab
+		if tab == 1 {
+			m.scope = completed
+			for i := range m.rows {
+				m.rows[i].Completed = true
+			}
+		}
 		lines, _ := m.content(m.rows, 74)
 		want := "▸ Folder.00"
 		if tab == 0 {

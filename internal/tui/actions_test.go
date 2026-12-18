@@ -20,7 +20,7 @@ func TestManagement(t *testing.T) {
 	}{
 		{0, "x", "", "delete-user-files", `{"userFileHashes":["abc"]}`},
 		{1, "x", "", "stop-task", `{"taskId":42}`},
-		{2, "x", "", "delete-task-history", `{"taskIds":[42]}`},
+		{1, "x", "", "delete-task-history", `{"taskIds":[42]}`},
 		{0, "n", "Foo", "create-folder", `{"name":"Foo","parentUserFileHash":null}`},
 		{0, "e", "Foo", "rename-user-file", `{"newName":"Foo","userFileHash":"abc"}`},
 		{0, "a", "https://example.com/test", "accept-user-task", `{"link":"https://example.com/test"}`},
@@ -35,7 +35,7 @@ func TestManagement(t *testing.T) {
 			called = true
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"result":"https://example.com/file"}`))}, nil
 		})
-		m := model{w: 80, h: 24, tab: tc.tab, token: "demo", rows: []api.Row{{File: true, UserFileHash: "abc", TaskID: []byte("42")}}}
+		m := model{w: 80, h: 24, tab: tc.tab, token: "demo", rows: []api.Row{{Completed: tc.path == "delete-task-history", File: true, UserFileHash: "abc", TaskID: []byte("42")}}}
 		press := func(s string) tea.Cmd {
 			k := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
 			if s == "enter" {
