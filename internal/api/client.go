@@ -11,6 +11,7 @@ import (
 )
 
 type Row struct {
+	TaskID                                                json.RawMessage `json:"taskId"`
 	Name, UserFileHash, TaskName, TorrentName, TaskStatus string
 	File                                                  bool
 	SizeInBytes, TotalSizeBytes, DownloadSpeedBytes       int64
