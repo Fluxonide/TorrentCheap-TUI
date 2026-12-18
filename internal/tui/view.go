@@ -12,6 +12,9 @@ func (m model) View() string {
 		return " Resize to 48 × 16 or larger • Ctrl+C exits"
 	}
 	w := m.w - 6
+	if m.panel == "actions" || m.panel == "confirm" {
+		return m.actionDialog()
+	}
 	if m.panel != "" {
 		return m.dialog()
 	}
@@ -93,14 +96,24 @@ func (m model) View() string {
 	if w >= 72 {
 		help = "↑↓ move   / find   a add   r sync   m mode   t theme   ? help   q quit"
 	}
-	sub := "Enter open/copy  c ZIP/link  ← back"
-	if m.tab != 0 {
-		sub = "Tab switch view   Esc clear filter"
+	sub := "o actions  d download  x delete  ← back"
+	if w >= 60 {
+		sub = "o actions  d download  c ZIP/link  e rename  x delete  ← back"
+	}
+	if m.tab == 1 {
+		sub = "o actions  Tab switch view"
+		if len(a) > 0 && !a[m.pos].Failed {
+			sub += "  x stop"
+		}
+	}
+	if m.tab == 2 {
+		sub = "o actions  x remove entry  Tab switch view"
 	}
 	if m.mode != "" {
 		sub = m.mode + "  " + m.input.View()
 		help = "Enter apply   Esc cancel"
 		if m.mode == "Magnet" {
+			sub = "Magnet / URL  " + m.input.View()
 			help = "Enter queue all files   Esc cancel"
 		}
 	}

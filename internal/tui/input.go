@@ -58,18 +58,40 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.filter = s
 			m.pos = 0
 			m.mode = ""
+		case "Rename", "Folder":
+			s = strings.TrimSpace(s)
+			if s == "" || s == "." || s == ".." || strings.ContainsAny(s, "/\\") || clean(s) != s {
+				m.note = "Enter a valid name"
+				break
+			}
+			rename := m.mode == "Rename"
+			id := ""
+			if rename {
+				id = m.visible()[m.pos].UserFileHash
+			} else if len(m.stack) > 0 {
+				id = m.stack[len(m.stack)-1].UserFileHash
+			}
+			m.mode = ""
+			m.input.Reset()
+			m.busy = true
+			cmd = func() tea.Msg {
+				if rename {
+					return reply{reload: true, err: api.Rename(m.token, id, s)}
+				}
+				return reply{reload: true, err: api.NewFolder(m.token, id, s)}
+			}
 		case "Magnet":
 			s = strings.TrimSpace(s)
-			if !strings.HasPrefix(s, "magnet:?xt=urn:") {
-				m.note = "Paste a magnet URI"
+			if s == "" {
+				m.note = "Paste a magnet or URL"
 				break
 			}
 			m.mode = ""
 			m.busy = true
 			m.input.Reset()
 			cmd = func() tea.Msg {
-				e := api.AddMagnet(m.token, s)
-				return reply{note: "Queued • Tab to view transfers", err: e}
+				e := api.AddSource(m.token, s)
+				return reply{note: "Queued • 2 for transfers", err: e, reload: m.tab == 1}
 			}
 		}
 	} else {

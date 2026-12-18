@@ -1,18 +1,14 @@
 package tui
 
-import (
-	"torrentcheap-tui/internal/api"
-
-	"fmt"
-	"github.com/atotto/clipboard"
-	tea "github.com/charmbracelet/bubbletea"
-	"net/url"
-)
+import tea "github.com/charmbracelet/bubbletea"
 
 func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := v.String()
 	if m.panel != "" && k != "ctrl+c" {
+		if m.panel == "actions" || m.panel == "confirm" {
+			return m.actionKey(k)
+		}
 		m.panelKey(k)
 		return m, nil
 	}
@@ -28,6 +24,23 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.note = ""
 	a := m.visible()
 	switch k {
+	case "o", " ":
+		m.panel = "actions"
+		m.choice = 0
+	case "x", "delete":
+		if len(a) > 0 && (m.tab != 1 || !a[m.pos].Failed) {
+			m.panel = "confirm"
+		}
+	case "n":
+		if m.tab == 0 {
+			cmd = m.edit("Folder")
+		}
+	case "e":
+		if m.tab == 0 && len(a) > 0 {
+			cmd = m.edit("Rename")
+			m.input.SetValue(clean(a[m.pos].Name))
+			m.input.CursorEnd()
+		}
 	case "t":
 		m.panel = "themes"
 	case "?":
@@ -68,26 +81,15 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.pos = 0
 	case "G", "end":
 		m.pos = len(a) - 1
-	case "enter", "right", "l", "c":
+	case "enter", "right", "l", "c", "d":
 		if len(a) > 0 && m.tab == 0 {
 			f := a[m.pos]
-			if !f.File && k != "c" {
+			if !f.File && k != "c" && k != "d" {
 				m.stack = append(m.stack, f)
 				cmd = m.load(true)
-			} else if k == "c" || k == "enter" {
+			} else if k == "c" || k == "enter" || k == "d" {
 				m.busy = true
-				cmd = func() tea.Msg {
-					link, e := api.DownloadLink(m.token, f)
-					if e == nil {
-						u, err := url.Parse(link)
-						if err != nil || u.Scheme != "https" || u.Host == "" {
-							e = fmt.Errorf("Invalid download URL")
-						} else if copyLink(link) != nil {
-							e = fmt.Errorf("Clipboard unavailable • install wl-clipboard or xclip")
-						}
-					}
-					return reply{note: "Download link copied", err: e}
-				}
+				cmd = m.download(f, k == "d")
 			}
 		}
 	}
@@ -96,5 +98,3 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	return m, cmd
 }
-
-var copyLink = clipboard.WriteAll

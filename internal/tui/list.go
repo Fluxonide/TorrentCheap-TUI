@@ -38,7 +38,7 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 		if w >= 65 {
 			label = "      Progress"
 		}
-		lines = append(lines, " "+muted.Render(fit("  Name", w-14-len(label))+"        Size  "+label))
+		lines = append(lines, " "+muted.Render(fit("  Name", w-16-len(label))+"        Size  "+label+"  "))
 		for i := start; i < start+n; i++ {
 			line := ""
 			if i < len(a) {
@@ -62,16 +62,16 @@ func (m model) content(a []api.Row, w int) ([]string, string) {
 					b := int(p * 8)
 					status = strings.Repeat("━", b) + strings.Repeat("┄", 8-b) + " " + status
 				}
-				name := fit(icon+f.Name, w-l.Width(status)-14)
+				name := fit(icon+f.Name, w-l.Width(status)-16)
 				bytes := fmt.Sprintf("%12s  ", size(f.SizeInBytes))
 				if i == m.pos {
-					line = focus.Render(name + bytes + status)
+					line = focus.Render(name + bytes + status + " ⋮")
 					detail = f.Name
 					if m.tab != 0 {
 						detail = f.TaskStatus + "   " + size(f.DownloadSpeedBytes) + "/s   " + detail
 					}
 				} else {
-					line = name + muted.Render(bytes) + mint.Render(status)
+					line = name + muted.Render(bytes) + mint.Render(status) + " ⋮"
 				}
 			} else if i == 0 && !m.busy {
 				line = muted.Render("  No items here")

@@ -64,26 +64,8 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	line := ansi.Strip(lines[y])
-	if m.panel == "help" {
-		return press("esc")
-	}
-	if m.panel == "themes" {
-		left := strings.Index(line, "│")
-		if left < 0 || x <= left || x >= left+min(m.w-10, 56)+5 {
-			return press("esc")
-		}
-		if strings.Contains(line, "██") {
-			for i, p := range themes {
-				if strings.Contains(line, " "+p.name+" ") {
-					m.theme = i
-					return press("enter")
-				}
-			}
-		}
-		if hit(line, "Esc cancel", x) {
-			return press("esc")
-		}
-		return m, nil
+	if m.panel != "" {
+		return m.panelClick(lines, x, y, line, press)
 	}
 	if m.token == "" {
 		return m, nil
@@ -93,7 +75,7 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		for _, action := range [][2]string{
-			{"Enter open/copy", "enter"}, {"c ZIP/link", "c"}, {"← back", "esc"}, {"Tab switch view", "tab"}, {"Esc clear filter", "esc"},
+			{"o actions", "o"}, {"d download", "d"}, {"e rename", "e"}, {"x delete", "x"}, {"x remove entry", "x"}, {"x stop", "x"}, {"c ZIP/link", "c"}, {"← back", "esc"}, {"Tab switch view", "tab"}, {"Esc clear filter", "esc"},
 			{"a add", "a"}, {"/ find", "/"}, {"t theme", "t"}, {"m mode", "m"}, {"? help", "?"}, {"r sync", "r"}, {"q quit", "q"},
 			{"Enter apply", "enter"}, {"Enter queue all files", "enter"}, {"Esc cancel", "esc"},
 		} {
@@ -158,6 +140,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.pos = index
+	if m.tab != 1 && x >= m.w-7 {
+		return press("o")
+	}
 	if m.tab == 0 && !rows[index].File {
 		return press("enter")
 	}

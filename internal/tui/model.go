@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	choice                           int
 	version                          string
 	lastWheel                        time.Time
 	wheelButton                      tea.MouseButton
@@ -28,6 +29,7 @@ type model struct {
 }
 type tick time.Time
 type reply struct {
+	reload bool
 	auth   api.Session
 	note   string
 	rows   []api.Row
@@ -91,7 +93,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.h = v.Height
 		m.input.Width = max(12, m.w-20)
 	case tick:
-		if m.tab == 1 && !m.busy && m.mode == "" {
+		if m.tab == 1 && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
 		return m, tea.Batch(timer(), cmd)
@@ -116,6 +118,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		} else if v.auth.Access != "" && !v.loaded {
 			cmd = m.load(true)
+		} else if v.reload {
+			cmd = m.load(false)
 		} else if v.loaded {
 			m.rows = v.rows
 			if m.tab == 1 {
