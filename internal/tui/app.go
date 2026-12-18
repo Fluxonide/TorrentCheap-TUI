@@ -8,6 +8,7 @@ import (
 func New(email, version string) tea.Model {
 	m := model{w: 80, h: 24, email: email, version: version}
 	m.theme = readTheme()
+	m.orders = readOrders()
 	m.saved = m.theme
 	s := keyring.Restore(m.email)
 	if s.Access != "" {

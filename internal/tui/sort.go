@@ -108,6 +108,9 @@ func (m *model) sortKey(k string) {
 		m.draft.desc = true
 	case "enter":
 		m.orders[m.sortIndex()] = m.draft
+		if err := m.saveOrder(); err != nil {
+			m.note = "Sort applied but could not save preference"
+		}
 		m.pos, m.top = 0, 0
 		m.setFilter(m.filter)
 		m.panel = ""
