@@ -57,7 +57,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "tab", "shift+tab", "ctrl+right", "ctrl+left", "1", "2", "3":
 		cmd = m.switchTab(k)
 	case "r":
-		cmd = m.load(false)
+		cmd = tea.Batch(m.load(false), m.refreshStorage(true))
 	case "/":
 		cmd = m.edit("Filter")
 	case "a":

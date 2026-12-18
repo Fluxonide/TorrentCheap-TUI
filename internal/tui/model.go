@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	storage                          storageState
 	matches                          []api.Row
 	top, themeTop                    int
 	parents                          []bookmark
@@ -93,11 +94,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.themeTop = viewport(m.themeTop, m.theme, len(themes), m.h-8)
 		m.clamp(len(m.visible()))
+	case storageResult:
+		m.receiveStorage(v)
 	case tick:
 		if m.tab == 1 && !m.busy && m.mode == "" && m.panel == "" {
 			cmd = m.load(false)
 		}
-		return m, tea.Batch(timer(), cmd)
+		return m, tea.Batch(timer(), cmd, m.refreshStorage(false))
 	case reply:
 		m.busy, m.refreshing = false, false
 		m.note = v.note
@@ -120,7 +123,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else if v.auth.Access != "" && !v.loaded {
 			cmd = m.load(true)
 		} else if v.reload {
-			cmd = m.load(false)
+			cmd = tea.Batch(m.load(false), m.refreshStorage(true))
 		} else if v.loaded {
 			b := m.location()
 			if m.pending != nil {
@@ -129,6 +132,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.rows = v.rows
 			m.restoreLocation(b)
+			cmd = m.refreshStorage(false)
 			if m.tab == 1 {
 				m.samples = append(m.samples, rate(v.rows))
 				if len(m.samples) > 180 {

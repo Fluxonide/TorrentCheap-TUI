@@ -45,24 +45,12 @@ func (m model) View() string {
 	if m.busy {
 		badge = iris.Render("◌ syncing")
 	}
-	heading := title
-	lower := "\n\n " + tabs
-	if !m.compact && w >= l.Width(title)+l.Width(badge)+13 {
-		heading = mint.Render(logo[0]) + "  " + title
-		lower = "\n " + mint.Render(logo[1]) + "\n " + mint.Render(logo[2]) + " " + tabs
-	}
+	head := m.header(w, title, tabs, badge)
+	divider := muted.Render(strings.Repeat("─", w))
 	gap := "\n\n "
 	if m.compact {
-		lower = "\n " + tabs
 		gap = "\n "
-		if l.Width(title)+2+l.Width(tabs) <= w {
-			heading = title + "  " + tabs
-			badge = ""
-			lower = ""
-			gap = "\n\n "
-		}
 	}
-	head := heading + strings.Repeat(" ", max(0, w-l.Width(heading)-l.Width(badge))) + badge + lower
 	a := m.visible()
 	path := []string{"My files", "Live • every 10s", "Recent completions"}[m.tab]
 	if m.tab == 1 {
@@ -122,7 +110,11 @@ func (m model) View() string {
 	if note != "" {
 		detail = note
 	}
-	return " " + head + "\n " + muted.Render(strings.Repeat("─", w)) + "\n" + strings.Join(lines, "\n") + "\n " + muted.Render(strings.Repeat("─", w)) + "\n " + mint.Render(fit(detail, w)) + "\n\n " + ansi.Truncate(sub, w, "…") + "\n " + muted.Render(ansi.Truncate(help, w, "…"))
+	return strings.Join([]string{
+		" " + head, " " + divider, strings.Join(lines, "\n"), " " + divider,
+		" " + mint.Render(fit(detail, w)), "", " " + ansi.Truncate(sub, w, "…"),
+		" " + muted.Render(ansi.Truncate(help, w, "…")),
+	}, "\n")
 }
 
 func (m model) countLabel(n int) string {
