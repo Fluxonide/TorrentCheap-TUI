@@ -5,6 +5,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 	"strings"
+	"time"
 )
 
 // Match labels in the rendered line so centering and compact mode share hit targets.
@@ -43,6 +44,12 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if m.mode != "" || m.panel == "help" {
 			return m, nil
 		}
+		// Some terminals emit several wheel reports for one physical notch.
+		now := time.Now()
+		if ev.Button == m.wheelButton && now.Sub(m.lastWheel) < 25*time.Millisecond {
+			return m, nil
+		}
+		m.lastWheel, m.wheelButton = now, ev.Button
 		if ev.Button == tea.MouseButtonWheelUp {
 			return press("k")
 		}

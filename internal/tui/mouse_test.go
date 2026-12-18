@@ -5,6 +5,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"strings"
 	"testing"
+	"time"
 	"torrentcheap-tui/internal/api"
 )
 
@@ -48,4 +49,22 @@ func TestPointer(t *testing.T) {
 			t.Fatal("tab")
 		}
 	}
+}
+
+func TestWheelBurst(t *testing.T) {
+	m := model{w: 80, h: 24, token: "demo", rows: make([]api.Row, 10)}
+	burst := func(button tea.MouseButton, want int) {
+		t.Helper()
+		for i := 0; i < 3; i++ {
+			next, _ := m.Update(tea.MouseMsg{Button: button, Action: tea.MouseActionPress})
+			m = next.(model)
+		}
+		if m.pos != want {
+			t.Fatalf("position %d, want %d", m.pos, want)
+		}
+	}
+	burst(tea.MouseButtonWheelDown, 1)
+	m.lastWheel = m.lastWheel.Add(-50 * time.Millisecond)
+	burst(tea.MouseButtonWheelDown, 2)
+	burst(tea.MouseButtonWheelUp, 1)
 }

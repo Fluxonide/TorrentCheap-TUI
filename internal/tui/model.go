@@ -12,6 +12,8 @@ import (
 )
 
 type model struct {
+	lastWheel                        time.Time
+	wheelButton                      tea.MouseButton
 	theme, saved                     int
 	panel                            string
 	compact                          bool
