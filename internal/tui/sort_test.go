@@ -10,6 +10,7 @@ import (
 )
 
 func TestSort(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	m := navModel()
 	m.rows = []api.Row{
 		{Name: "Zulu", File: true, SizeInBytes: 1, CreatedDateTime: "2026-01-01 12:00:00", Progress: .9, DownloadSpeedBytes: 1},
@@ -45,6 +46,7 @@ func TestSort(t *testing.T) {
 	}
 }
 func TestSortClicks(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	m := navModel()
 	for _, label := range []string{"s Sort by", "Name", "Descending", "Enter apply"} {
 		found := false
@@ -65,5 +67,22 @@ func TestSortClicks(t *testing.T) {
 	m.setFilter("folder 1")
 	if m.visible()[0].Name != "Folder.19" {
 		t.Fatal("filtered order")
+	}
+}
+
+func TestRememberSort(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	m := navModel()
+	m = step(step(step(step(m, "s"), tea.KeyDown), tea.KeyRight), tea.KeyEnter)
+	m.tab = 1
+	m = step(step(step(m, "s"), tea.KeyEnd), tea.KeyEnter)
+	m = step(step(step(m, "s"), tea.KeyHome), tea.KeyEsc)
+	saved := readOrders()
+	if saved[0] != (sortOrder{field: 1, desc: true}) || saved[1].field != 4 || saved != m.orders {
+		t.Fatal(saved)
+	}
+	m = step(step(step(m, "s"), tea.KeyHome), tea.KeyEnter)
+	if readOrders()[1].field != 0 {
+		t.Fatal("default not restored")
 	}
 }
