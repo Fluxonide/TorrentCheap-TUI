@@ -52,7 +52,7 @@ func TestActions(t *testing.T) {
 			}
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"result":"https://example.com/file"}`))}, nil
 		})
-		m := model{token: "demo", w: 80, h: 24, rows: []api.Row{{File: path == "initiate-download", UserFileHash: "test"}}}
+		m := model{token: "demo", w: 80, h: 24, rows: []api.Row{{File: path == "initiate-download", UserFileHash: "test", DownloadingStatus: "ACTIVE", Progress: 1, FullyDownloaded: new(true)}}}
 		key := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")}
 		if path == "accept-user-task" {
 			m.edit("Magnet")

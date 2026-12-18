@@ -12,7 +12,7 @@ func TestActiveTransfersOnly(t *testing.T) {
 	m := step(navModel(), "2")
 	m = step(m, reply{loaded: true, rows: rows})
 	view := m.View()
-	if !strings.Contains(view, "No active downloads") || strings.Contains(view, "Finished") || strings.Contains(view, "Broken") || m.hero() {
+	if !strings.Contains(view, "No active downloads") || strings.Contains(view, "Finished") || strings.Contains(view, "Broken") {
 		t.Fatal(view)
 	}
 	rows = append(rows, api.Row{Name: "Running", TaskStatus: "DOWNLOADING"})
@@ -35,5 +35,19 @@ func TestActiveTransfersOnly(t *testing.T) {
 	m = step(step(m, "2"), reply{loaded: true, rows: rows})
 	if m.scope != active {
 		t.Fatal("history must not reopen")
+	}
+}
+
+func TestDownloadsStartAtFirstRow(t *testing.T) {
+	m := navModel()
+	m.tab = 1
+	m.w, m.h = 100, 28
+	lines, _ := m.content(m.visible(), 94)
+	if !strings.Contains(lines[0], m.rows[0].Name) {
+		t.Fatal("first download displaced")
+	}
+	next := step(m, tea.MouseMsg{Button: tea.MouseButtonLeft, X: 4, Y: 11})
+	if next.pos != 1 {
+		t.Fatal("second download click missed")
 	}
 }

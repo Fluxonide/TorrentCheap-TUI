@@ -13,7 +13,7 @@ func TestNestedFolderControls(t *testing.T) {
 	m := navModel()
 	m.w, m.h = 48, 16
 	for _, id := range []string{"first", "second"} {
-		m = step(step(m, tea.KeyEnter), reply{loaded: true, rows: []api.Row{{Name: id, UserFileHash: id}}})
+		m = step(step(m, tea.KeyEnter), reply{loaded: true, rows: []api.Row{{Name: id, UserFileHash: id, FullyDownloaded: new(true)}}})
 	}
 	m.orders[0] = sortOrder{field: 3}
 	menu := step(m, "o")
@@ -54,7 +54,7 @@ func TestFolderActionDuringLoad(t *testing.T) {
 	if !m.busy || m.panel != "" {
 		t.Fatal("premature menu")
 	}
-	m = step(m, reply{loaded: true, rows: []api.Row{{Name: "Doc", File: true}}})
+	m = step(m, reply{loaded: true, rows: []api.Row{{Name: "Doc", File: true, DownloadingStatus: "ACTIVE", Progress: 1}}})
 	if m.panel != "actions" || !strings.Contains(m.View(), "Download in browser") {
 		t.Fatal("lost actions key")
 	}

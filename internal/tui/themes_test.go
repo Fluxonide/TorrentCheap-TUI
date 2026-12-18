@@ -28,7 +28,7 @@ func TestLayout(t *testing.T) {
 		for _, h := range []int{16, 22, 24, 35} {
 			for _, panel := range []string{"", "themes", "help", "actions", "confirm", "sort"} {
 				for tab := 0; tab < 2; tab++ {
-					m := model{w: w, h: h, token: "demo", tab: tab, panel: panel, rows: make([]api.Row, 30), samples: []int64{1, 2, 3}}
+					m := model{w: w, h: h, token: "demo", tab: tab, panel: panel, rows: make([]api.Row, 30)}
 					for _, compact := range []bool{true, false} {
 						m.compact = compact
 						v := m.View()
