@@ -85,9 +85,9 @@ func (m *model) applyProgress(v progressUpdate) {
 		}
 	}
 	m.setFilter(m.filter)
-	if m.note == notReadyNote {
+	if m.toast.text == notReadyNote {
 		if a := m.visible(); m.pos < len(a) && a[m.pos].Ready() {
-			m.note = ""
+			m.toast.text = ""
 		}
 	}
 }

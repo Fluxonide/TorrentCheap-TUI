@@ -103,7 +103,6 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				break
 			}
 			m.busy = true
-			m.note = "Queuing download…"
 			cmd = func() tea.Msg {
 				e := api.AddSource(m.token, s)
 				return reply{note: "Queued • [2] Downloads", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}

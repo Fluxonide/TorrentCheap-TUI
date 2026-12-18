@@ -71,6 +71,10 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if m.token == "" {
 		return m, nil
 	}
+	if left, box := m.toastBox(); x >= left && x < m.w-2 && y >= len(lines)-len(box) {
+		m.toast.text = ""
+		return m, nil
+	}
 	if y >= len(lines)-2 {
 		for _, button := range m.footerRows(m.visible())[y-len(lines)+2] {
 			if hit(line, button.label, x) {

@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	toast                            toast
 	updates                          updateState
 	generation                       uint64
 	polling                          bool
@@ -61,7 +62,7 @@ func (m model) Init() tea.Cmd {
 	return tea.Batch(timer(), checkRelease(m.version), textinput.Blink)
 }
 
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	switch v := msg.(type) {
 	case tea.WindowSizeMsg:

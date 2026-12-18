@@ -75,17 +75,18 @@ func (m model) View() string {
 	}
 	lines, detail := m.content(a, w)
 	sub, help := m.footer(a)
-	if note != "" {
-		detail = note
+	if m.warning != "" {
+		detail = m.warning
 	}
 	center := func(line string) string {
 		line = ansi.Truncate(line, w, "…")
 		return strings.Repeat(" ", max(0, (m.w-l.Width(line))/2)) + line
 	}
+	footer := []string{" " + divider, " " + mint.Render(fit(detail, w)), center(iris.Render(m.updateNotice())), center(sub), center(help)}
+	m.overlayToast(footer)
 	return strings.Join([]string{
-		" " + head, " " + divider, strings.Join(lines, "\n"), " " + divider,
-		" " + mint.Render(fit(detail, w)), center(iris.Render(m.updateNotice())), center(sub),
-		center(help),
+		" " + head, " " + divider, strings.Join(lines, "\n"),
+		strings.Join(footer, "\n"),
 	}, "\n")
 }
 
