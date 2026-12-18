@@ -8,6 +8,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.10.1
+	golang.org/x/mod v0.30.0
 )
 
 require (
