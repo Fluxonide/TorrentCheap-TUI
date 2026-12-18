@@ -44,7 +44,7 @@ func TestPendingItems(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, key := range []string{"c", "d"} {
-			next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(key)})
+			next, cmd := m.key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(key)})
 			if cmd != nil || next.(model).busy {
 				t.Fatal("link requested")
 			}
@@ -55,7 +55,7 @@ func TestPendingItems(t *testing.T) {
 			}
 		}
 	}
-	if _, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil {
+	if _, cmd := m.key(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil {
 		t.Fatal("Enter generated link")
 	}
 	m.setFilter("file")
