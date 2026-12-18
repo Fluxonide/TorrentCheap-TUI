@@ -17,6 +17,9 @@ func (m model) View() string {
 	if m.panel == "actions" || m.panel == "confirm" {
 		return m.actionDialog()
 	}
+	if m.panel == "sort" {
+		return m.sortDialog()
+	}
 	if m.panel != "" {
 		return m.dialog()
 	}
@@ -93,6 +96,17 @@ func (m model) View() string {
 			}
 		}
 	}
+	sortLabel := m.sortLabel()
+	if m.tab == 0 && l.Width(sub)+2+l.Width(sortLabel) > w {
+		sub = "o actions  d download"
+		if w >= 42+l.Width(sortLabel) {
+			sub += "  x delete  ← back"
+		}
+	}
+	if sub != "" {
+		sub += "  "
+	}
+	sub += iris.Render(sortLabel)
 	if m.mode != "" {
 		sub = m.mode + "  " + m.input.View()
 		help = "Enter apply   Esc cancel"
@@ -107,10 +121,14 @@ func (m model) View() string {
 	if note != "" {
 		detail = note
 	}
+	center := func(line string) string {
+		line = ansi.Truncate(line, w, "…")
+		return strings.Repeat(" ", max(0, (m.w-l.Width(line))/2)) + line
+	}
 	return strings.Join([]string{
 		" " + head, " " + divider, strings.Join(lines, "\n"), " " + divider,
-		" " + mint.Render(fit(detail, w)), "", " " + ansi.Truncate(sub, w, "…"),
-		" " + muted.Render(ansi.Truncate(help, w, "…")),
+		" " + mint.Render(fit(detail, w)), "", center(sub),
+		center(muted.Render(help)),
 	}, "\n")
 }
 

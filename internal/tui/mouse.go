@@ -70,6 +70,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if y >= len(lines)-2 {
+		if m.mode == "" && y == len(lines)-2 && hit(line, m.sortLabel(), x) {
+			return press("s")
+		}
 		if m.mode != "" && y != len(lines)-1 {
 			return m, nil
 		}

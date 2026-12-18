@@ -6,6 +6,10 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := v.String()
 	if m.panel != "" && k != "ctrl+c" {
+		if m.panel == "sort" {
+			m.sortKey(k)
+			return m, nil
+		}
 		if m.panel == "actions" || m.panel == "confirm" {
 			return m.actionKey(k)
 		}
@@ -63,6 +67,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.input.SetValue(clean(a[m.pos].Name))
 			m.input.CursorEnd()
 		}
+	case "s":
+		m.panel = "sort"
+		m.draft = m.orders[m.sortIndex()]
 	case "t":
 		m.panel = "themes"
 	case "?":

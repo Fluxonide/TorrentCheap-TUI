@@ -6,6 +6,28 @@ import (
 )
 
 func (m model) panelClick(lines []string, x, y int, line string, press func(string) (tea.Model, tea.Cmd)) (tea.Model, tea.Cmd) {
+	if m.panel == "sort" {
+		if !strings.Contains(line, "│") {
+			return press("esc")
+		}
+		for i, o := range m.sortOptions() {
+			if hit(line, o.label, x) {
+				m.draft.field = i
+				return m, nil
+			}
+		}
+		switch {
+		case hit(line, "↑ Ascending", x):
+			m.sortKey("left")
+		case hit(line, "↓ Descending", x):
+			m.sortKey("right")
+		case hit(line, "Enter apply", x):
+			m.sortKey("enter")
+		case hit(line, "Esc cancel", x):
+			m.sortKey("esc")
+		}
+		return m, nil
+	}
 	if m.panel == "actions" || m.panel == "confirm" {
 		left := strings.Index(line, "│")
 		if left < 0 || x <= left || x >= left+min(54, m.w-10)+5 {

@@ -12,6 +12,8 @@ import (
 )
 
 type model struct {
+	orders                           [4]sortOrder
+	draft                            sortOrder
 	scope                            transferFilter
 	storage                          storageState
 	matches                          []api.Row
