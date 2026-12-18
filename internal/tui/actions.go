@@ -10,19 +10,30 @@ import (
 type option struct{ key, label string }
 
 func (m model) options() []option {
-	items := []option{{"a", "Add magnet or URL"}}
+	var items []option
 	rows := m.visible()
 	if m.tab == 0 {
-		items = append(items, option{"n", "New folder"})
 		if len(rows) > 0 {
-			items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"e", "Rename"}, option{"x", "Delete from cloud"})
+			if rows[m.pos].File {
+				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"})
+			} else {
+				items = append(items, option{"l", "Open folder"}, option{"d", "Download folder ZIP"}, option{"c", "Copy ZIP link"})
+			}
 		}
+		if len(m.stack) > 0 {
+			items = append(items, option{"h", "Parent folder"})
+		}
+		items = append(items, option{"n", "New folder"})
 	} else if len(rows) > 0 {
 		if rows[m.pos].Completed {
 			items = append(items, option{"x", "Remove history entry"})
 		} else if !rows[m.pos].Failed {
 			items = append(items, option{"x", "Stop transfer"})
 		}
+	}
+	items = append(items, option{"a", "Add magnet or URL"})
+	if m.tab == 0 && len(rows) > 0 {
+		items = append(items, option{"e", "Rename"}, option{"x", "Delete from cloud"})
 	}
 	return append(items, option{"r", "Refresh"})
 }
@@ -46,7 +57,7 @@ func (m model) actionDialog() string {
 		if m.tab == 0 && !m.visible()[m.pos].File {
 			warning = "Delete folder and ALL its contents?"
 		}
-		buttons := []string{"Esc cancel", "[y] Confirm"}
+		buttons := []string{"[Esc] Cancel", "[y] Confirm"}
 		for i, label := range buttons {
 			if i == m.choice {
 				buttons[i] = sel.Render("▸ " + label + " ")
@@ -54,7 +65,7 @@ func (m model) actionDialog() string {
 				buttons[i] = b.Render("  " + label + " ")
 			}
 		}
-		lines = append(lines, b.Render(warning), "", strings.Join(buttons, "    "), "", d.Render("← → choose   Enter select   Esc cancel"))
+		lines = append(lines, b.Render(warning), "", strings.Join(buttons, "    "), "", d.Render("[←→] Choose  [Enter] Select"))
 	} else {
 		for i, o := range m.options() {
 			line := fit("  ["+o.key+"]  "+o.label, w)
@@ -63,7 +74,7 @@ func (m model) actionDialog() string {
 			}
 			lines = append(lines, line)
 		}
-		lines = append(lines, "", d.Render("↑↓ choose   Enter select   Esc close"))
+		lines = append(lines, "", d.Render("[↑↓] Move [Enter] Select [Esc] Close"))
 	}
 	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(0, 2).Width(w + 4)
 	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(lines, "\n")))

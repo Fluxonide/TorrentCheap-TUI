@@ -28,6 +28,8 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 			key = tea.KeyMsg{Type: tea.KeyEnter}
 		case "esc":
 			key = tea.KeyMsg{Type: tea.KeyEsc}
+		case "ctrl+v":
+			key = tea.KeyMsg{Type: tea.KeyCtrlV}
 		case "tab":
 			key = tea.KeyMsg{Type: tea.KeyTab}
 		}
@@ -70,19 +72,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if y >= len(lines)-2 {
-		if m.mode == "" && y == len(lines)-2 && hit(line, m.sortLabel(), x) {
-			return press("s")
-		}
-		if m.mode != "" && y != len(lines)-1 {
-			return m, nil
-		}
-		for _, action := range [][2]string{
-			{"H completed", "H"}, {"o actions", "o"}, {"d download", "d"}, {"e rename", "e"}, {"x delete", "x"}, {"x remove entry", "x"}, {"x stop", "x"}, {"c ZIP/link", "c"}, {"← back", "esc"}, {"Tab switch view", "tab"}, {"Esc clear filter", "esc"},
-			{"a add", "a"}, {"/ find", "/"}, {"t theme", "t"}, {"m mode", "m"}, {"? help", "?"}, {"r sync", "r"}, {"q quit", "q"},
-			{"Enter apply", "enter"}, {"Enter queue all files", "enter"}, {"Esc cancel", "esc"},
-		} {
-			if hit(line, action[0], x) {
-				return press(action[1])
+		for _, button := range m.footerRows(m.visible())[y-len(lines)+2] {
+			if hit(line, button.label, x) {
+				return press(button.key)
 			}
 		}
 		return m, nil
@@ -97,14 +89,14 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	if y == top-4 || (m.compact && y == 1) {
 		for _, label := range tabLabels {
 			if hit(line, " "+label+" ", x) {
-				return press(label[:1])
+				return press(label[1:2])
 			}
 		}
 	}
 	if y == 0 && hit(line, "● "+themes[m.theme].name, x) {
 		return press("t")
 	}
-	if y == top-2 && m.tab == 1 && m.scope != active && hit(line, "← back", x) {
+	if y == top-2 && m.tab == 1 && m.scope != active && hit(line, "[←] Back", x) {
 		return press("2")
 	}
 	if y == top-2 && m.tab == 0 {

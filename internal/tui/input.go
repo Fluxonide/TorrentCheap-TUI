@@ -13,6 +13,9 @@ func (m *model) edit(mode string) tea.Cmd {
 	m.input = textinput.New()
 	m.input.Width = max(12, m.w-24)
 	m.input.Prompt = "› "
+	if mode == "Magnet" {
+		m.input.Placeholder = "Paste a magnet or URL"
+	}
 	if mode == "Password" {
 		m.input.EchoMode = textinput.EchoPassword
 	}
@@ -38,6 +41,9 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		case "esc":
 			m.restoreLocation(m.beforeSearch)
 		}
+	}
+	if m.mode == "Magnet" {
+		m.note = ""
 	}
 	if k == "esc" {
 		switch m.mode {
@@ -96,12 +102,11 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.note = "Paste a magnet or URL"
 				break
 			}
-			m.mode = ""
 			m.busy = true
-			m.input.Reset()
+			m.note = "Queuing download…"
 			cmd = func() tea.Msg {
 				e := api.AddSource(m.token, s)
-				return reply{note: "Queued • 2 for Downloads", err: e, reload: m.tab == 1}
+				return reply{note: "Queued • [2] Downloads", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}
 			}
 		}
 	} else {

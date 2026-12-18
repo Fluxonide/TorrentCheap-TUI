@@ -69,16 +69,34 @@ func (m model) dialog() string {
 	a, b, d, sel := p.styles()
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
-		"Tab / ⇧Tab   Switch tabs", "H history    F failed downloads",
-		"↑ ↓ / j k    Move selection",
-		"→ / ←        Open or go back",
-		"o            Actions for selection",
-		"/            Filter this list",
-		"a            Add magnet or URL",
-		"r            Refresh",
-		"m            Toggle compact mode",
-		"t            Preview themes",
-		"q            Quit", "Esc          Close"}
+		"[Tab] [⇧Tab]  Switch tabs",
+		"[H] History   [F] Failed downloads",
+		"[↑] [↓]       Move selection",
+		"[→] [←]       Open or go back",
+		"[o]           Actions for selection",
+		"[/]           Filter this list",
+		"[a]           Add magnet or URL",
+		"[s]           Sort by",
+		"[m]           Toggle compact mode",
+		"[t]           Preview themes",
+		"[r] Refresh   [q] Quit   [Esc] Close"}
+	if m.tab == 0 && len(m.stack) > 0 {
+		body = []string{a.Render("Folder shortcuts"), "",
+			"[←] [Backspace] Parent folder",
+			"[Esc] Clear filter or go back",
+			"[o] Actions    [s] Sort by",
+			"[n] New folder [/] Find",
+		}
+		if rows := m.visible(); len(rows) > 0 {
+			if rows[m.pos].File {
+				body = append(body, "[Enter] Copy link    [d] Download")
+			} else {
+				body = append(body, "[Enter] Open folder  [d] Download ZIP")
+			}
+			body = append(body, "[c] Copy link  [e] Rename  [x] Delete")
+		}
+		body = append(body, "[a] Queue download on account", "[r] Refresh    [Tab] Switch tabs", "[t] Theme      [m] Compact mode", "[q] Quit       [Esc] Close help")
+	}
 	if m.panel == "themes" {
 		n := min(len(themes), m.h-8)
 		start := viewport(m.themeTop, m.theme, len(themes), n)
@@ -95,7 +113,7 @@ func (m model) dialog() string {
 			}
 			body = append(body, name+"  "+x.Render("██")+" "+y.Render("██")+" "+z.Render("██")+mark)
 		}
-		body = append(body, "", d.Render("Wheel preview  Click save  Esc cancel"))
+		body = append(body, "", d.Render("[↑↓] Preview [Enter] Save [Esc] Cancel"))
 	}
 	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(p.secondary)).Padding(0, 2).Width(w + 4)
 	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(body, "\n")))

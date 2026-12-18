@@ -82,13 +82,13 @@ type sortOrder struct {
 func (m model) sortLabel() string {
 	order := m.orders[m.sortIndex()]
 	if order.field == 0 {
-		return "s Sort by"
+		return "[s] Sort by"
 	}
 	arrow := " ↑"
 	if order.desc {
 		arrow = " ↓"
 	}
-	return "s " + m.sortOptions()[order.field].label + arrow
+	return "[s] " + m.sortOptions()[order.field].label + arrow
 }
 
 func (m *model) sortKey(k string) {
@@ -138,7 +138,7 @@ func (m model) sortDialog() string {
 			dirs[i] = dim.Render("  " + label)
 		}
 	}
-	lines = append(lines, "", strings.Join(dirs, "    "), "", dim.Render("← → order   Enter apply   Esc cancel"))
+	lines = append(lines, "", strings.Join(dirs, "    "), "", dim.Render("[←→] Order [Enter] Apply [Esc] Cancel"))
 	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(0, 2).Width(w + 4)
 	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(strings.Join(lines, "\n")))
 }

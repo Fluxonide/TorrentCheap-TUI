@@ -20,6 +20,15 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 	if m.busy {
+		if m.loading && m.tab == 0 && len(m.stack) > 0 {
+			switch k {
+			case "o", " ", "s", "?", "h", "left", "backspace":
+				m.afterLoad = v
+			case "esc":
+				m.afterLoad = tea.KeyMsg{}
+			}
+		}
+
 		if m.refreshing {
 			m.move(k)
 		}
@@ -85,7 +94,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "a":
 		cmd = m.edit("Magnet")
 	case "esc", "backspace", "left", "h":
-		if m.filter != "" {
+		if m.tab == 0 && len(m.stack) > 0 && k != "esc" {
+			cmd = m.parent(len(m.stack) - 1)
+		} else if m.filter != "" {
 			b := m.location()
 			b.filter = ""
 			m.restoreLocation(b)

@@ -68,7 +68,7 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	amount := transferSize(f.TotalDoneBytes) + " / " + total
 	metrics := "↓ " + transferSize(f.DownloadSpeedBytes) + "/s    ETA: " + eta(f.ETASeconds)
 	if f.Completed {
-		metrics = "Completed • x remove history entry"
+		metrics = "Completed • [x] Remove history entry"
 	} else if f.Failed {
 		metrics = "Failed"
 	}

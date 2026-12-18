@@ -12,6 +12,8 @@ import (
 )
 
 type model struct {
+	afterLoad                        tea.KeyMsg
+	loading                          bool
 	orders                           [len(sortViews)]sortOrder
 	draft                            sortOrder
 	scope                            transferFilter
@@ -40,12 +42,13 @@ type model struct {
 }
 type tick time.Time
 type reply struct {
-	reload bool
-	auth   api.Session
-	note   string
-	rows   []api.Row
-	loaded bool
-	err    error
+	submitted bool
+	reload    bool
+	auth      api.Session
+	note      string
+	rows      []api.Row
+	loaded    bool
+	err       error
 }
 
 func timer() tea.Cmd { return tea.Tick(10*time.Second, func(t time.Time) tea.Msg { return tick(t) }) }
@@ -76,8 +79,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, tea.Batch(timer(), cmd, m.refreshStorage(false))
 	case reply:
+		queued := m.afterLoad
+		m.afterLoad = tea.KeyMsg{}
+		m.loading = false
 		m.busy, m.refreshing = false, false
 		m.note = v.note
+		if v.submitted && v.err == nil {
+			m.mode = ""
+			m.input.Reset()
+		}
 		if v.auth.Access != "" && (v.err == nil || v.loaded) {
 			m.token, m.refresh, m.email = v.auth.Access, v.auth.Refresh, v.auth.Email
 			if keyring.Save(v.auth) != nil {
@@ -106,6 +116,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.rows = v.rows
 			m.restoreLocation(b)
+			if queued.Type != 0 {
+				return m.key(queued)
+			}
 			cmd = m.refreshStorage(false)
 			if m.tab == 1 && m.scope == active {
 				if len(m.visible()) == 0 {

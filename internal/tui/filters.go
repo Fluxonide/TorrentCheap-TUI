@@ -45,7 +45,7 @@ func (m model) transferHeading(w, n int) string {
 	}
 	suffix := ""
 	if m.scope != active {
-		suffix = "← back"
+		suffix = "[←] Back"
 	} else if n > 0 {
 		suffix = "Live • 10s"
 	}

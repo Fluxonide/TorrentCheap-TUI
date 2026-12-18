@@ -7,11 +7,11 @@ import (
 	"strings"
 )
 
-var tabLabels = [...]string{"1 Files", "2 Downloads"}
+var tabLabels = [...]string{"[1] Files", "[2] Downloads"}
 
 func (m model) View() string {
 	if m.w < 48 || m.h < 16 {
-		return " Resize to 48 × 16 or larger • Ctrl+C exits"
+		return " Resize to 48 × 16 or larger • [Ctrl+C] exits"
 	}
 	w := m.w - 6
 	if m.panel == "actions" || m.panel == "confirm" {
@@ -36,7 +36,7 @@ func (m model) View() string {
 	if m.token == "" {
 		box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(1, 2).Width(min(58, w))
 		m.input.Width = min(50, w-9)
-		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(l.JoinHorizontal(l.Center, brand, "  "+title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("Enter continue   Esc back   Ctrl+C quit")))
+		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(l.JoinHorizontal(l.Center, brand, "  "+title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Esc] Back  [Ctrl+C] Quit")))
 	}
 	tabs := ""
 	for i, s := range tabLabels {
@@ -71,53 +71,7 @@ func (m model) View() string {
 		head += gap + iris.Render(fit(path, w-len(count))) + muted.Render(count)
 	}
 	lines, detail := m.content(a, w)
-	help := "a add  / find  t theme  m mode  ? help  q quit"
-	if w < 47 {
-		help = "a add  / find  t theme  ? help  q quit"
-	}
-	if w >= 72 {
-		help = "↑↓ move   / find   a add   r sync   m mode   t theme   ? help   q quit"
-	}
-	sub := "o actions  d download  x delete  ← back"
-	if w >= 60 {
-		sub = "o actions  d download  c ZIP/link  e rename  x delete  ← back"
-	}
-	if m.tab == 1 {
-		sub = ""
-		if m.scope != active {
-			sub = "← back"
-		}
-		if len(a) > 0 {
-			switch m.scope {
-			case active:
-				sub = "o actions  x stop"
-			case completed:
-				sub = "← back  x remove entry"
-			}
-		}
-	}
-	sortLabel := m.sortLabel()
-	if m.tab == 0 && l.Width(sub)+2+l.Width(sortLabel) > w {
-		sub = "o actions  d download"
-		if w >= 42+l.Width(sortLabel) {
-			sub += "  x delete  ← back"
-		}
-	}
-	if sub != "" {
-		sub += "  "
-	}
-	sub += iris.Render(sortLabel)
-	if m.mode != "" {
-		sub = m.mode + "  " + m.input.View()
-		help = "Enter apply   Esc cancel"
-		if m.mode == "Filter" {
-			help = "↑↓ move   Enter apply   Esc cancel"
-		}
-		if m.mode == "Magnet" {
-			sub = "Magnet / URL  " + m.input.View()
-			help = "Enter queue all files   Esc cancel"
-		}
-	}
+	sub, help := m.footer(a)
 	if note != "" {
 		detail = note
 	}
@@ -128,7 +82,7 @@ func (m model) View() string {
 	return strings.Join([]string{
 		" " + head, " " + divider, strings.Join(lines, "\n"), " " + divider,
 		" " + mint.Render(fit(detail, w)), "", center(sub),
-		center(muted.Render(help)),
+		center(help),
 	}, "\n")
 }
 

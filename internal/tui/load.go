@@ -13,6 +13,7 @@ func (m *model) load(reset bool) tea.Cmd {
 		m.pos, m.top = 0, 0
 	}
 	m.busy = true
+	m.loading = true
 	m.refreshing = !reset
 	id := ""
 	if m.tab == 0 && len(m.stack) > 0 {
