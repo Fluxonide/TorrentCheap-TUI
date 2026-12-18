@@ -8,7 +8,13 @@ import (
 	"torrentcheap-tui/internal/tui"
 )
 
+var version = "dev"
+
 func main() {
+	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "-v") {
+		fmt.Println("torrentcheap", version)
+		return
+	}
 
 	if len(os.Args) == 2 && os.Args[1] == "--logout" {
 		if err := keyring.Clear(); err != nil {
