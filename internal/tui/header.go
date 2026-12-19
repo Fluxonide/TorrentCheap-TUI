@@ -28,6 +28,15 @@ func (m model) header(w int, title, tabs, badge string) string {
 			tabs = accent.Render(logo[2]) + "  " + tabs
 		}
 	}
+	if m.mode == "" && !m.busy {
+		_, _, dim, _ := themes[m.theme].styles()
+		logout := dim.Render(logoutLabel)
+		if l.Width(title)+l.Width(badge)+l.Width(logout)+5 <= w {
+			badge += "   " + logout
+		} else {
+			badge = logout
+		}
+	}
 	return align(title, badge) + middle + align(tabs, m.storageLine(w-l.Width(tabs)-2))
 }
 

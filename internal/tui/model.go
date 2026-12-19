@@ -74,6 +74,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.themeTop = viewport(m.themeTop, m.theme, len(themes), m.h-8)
 		m.clamp(len(m.visible()))
+	case logoutResult:
+		return m.signedOut(v)
 	case storageResult:
 		m.receiveStorage(v)
 	case progressUpdate:

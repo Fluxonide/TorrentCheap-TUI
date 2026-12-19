@@ -6,6 +6,17 @@ import (
 )
 
 func (m model) panelClick(lines []string, x, y int, line string, press func(string) (tea.Model, tea.Cmd)) (tea.Model, tea.Cmd) {
+	if m.panel == "logout" {
+		switch {
+		case hit(line, "[y] Log out", x):
+			return press("y")
+		case hit(line, "[Esc] Cancel", x):
+			return press("esc")
+		case hit(line, "[Enter] Select", x):
+			return press("enter")
+		}
+		return m, nil
+	}
 	if m.panel == "update" {
 		if hit(line, "[Enter] Install", x) {
 			return press("enter")

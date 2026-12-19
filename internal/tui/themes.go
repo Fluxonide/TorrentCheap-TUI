@@ -78,7 +78,7 @@ func (m model) dialog() string {
 		"[a]           Add magnet or URL",
 		"[s]           Sort by",
 		"[m]           Toggle compact mode",
-		"[t] Themes    [u] Updates",
+		"[t] Themes  [u] Updates  [L] Log out",
 		"[r] Refresh   [q] Quit   [Esc] Close"}
 	if m.tab == 0 && len(m.stack) > 0 {
 		body = []string{a.Render("Folder shortcuts"), "",
@@ -95,7 +95,7 @@ func (m model) dialog() string {
 			}
 			body = append(body, "[c] Copy link  [e] Rename  [x] Delete")
 		}
-		body = append(body, "[a] Queue download on account", "[r] Refresh    [Tab] Switch tabs", "[t] Theme      [m] Compact mode", "[u] Updates   [q] Quit   [Esc] Close")
+		body = append(body, "[a] Queue download on account", "[r] Refresh    [Tab] Switch tabs", "[t] Theme  [m] Compact  [L] Log out", "[u] Updates   [q] Quit   [Esc] Close")
 	}
 	if m.panel == "themes" {
 		n := min(len(themes), m.h-8)
