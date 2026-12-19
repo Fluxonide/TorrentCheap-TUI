@@ -123,9 +123,9 @@ func (m model) sortDialog() string {
 	w := min(44, m.w-10)
 	lines := []string{a.Render("Sort by"), ""}
 	for i, o := range m.sortOptions() {
-		line := fit("  "+o.label, w)
+		line := fit("  "+o.label, min(22, w))
 		if i == m.draft.field {
-			line = focus.Render(fit("▸ "+o.label, w))
+			line = focus.Render(fit("▸ "+o.label, min(22, w)))
 		}
 		lines = append(lines, line)
 	}

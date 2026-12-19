@@ -47,8 +47,9 @@ func (m model) actionDialog() string {
 	if rows := m.visible(); len(rows) > 0 {
 		name = rows[m.pos].Name
 	}
-	lines := []string{a.Render("Actions"), d.Render(fit(name, w)), ""}
+	lines := []string{a.Render("Actions"), d.Render(strings.TrimRight(fit(name, w), " ")), ""}
 	if m.panel == "confirm" {
+		lines[0] = a.Render("Confirm action")
 		warning := "Delete this file from the cloud?"
 		if m.tab == 1 {
 			warning = "Stop this transfer?"
@@ -70,7 +71,7 @@ func (m model) actionDialog() string {
 		lines = append(lines, b.Render(warning), "", strings.Join(buttons, "    "), "", d.Render("[←→] Choose  [Enter] Select"))
 	} else {
 		for i, o := range m.options() {
-			line := fit("  ["+o.key+"]  "+o.label, w)
+			line := fit("  ["+o.key+"]  "+o.label, min(30, w))
 			if i == m.choice {
 				line = sel.Render("▸ " + line[2:])
 			}

@@ -1,11 +1,11 @@
 package tui
 
 import (
+	"strings"
 	"time"
 	"torrentcheap-tui/internal/update"
 
 	tea "github.com/charmbracelet/bubbletea"
-	l "github.com/charmbracelet/lipgloss"
 )
 
 type updateState struct {
@@ -85,9 +85,9 @@ func (m model) updateDialog() string {
 		}
 		buttons = "[Enter] Install   [Esc] Later"
 	}
-	box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(1, 2).Width(min(56, m.w-6))
+
 	body := a.Render("TorrentCheap updates") + "\n\n" + d.Render("Running    "+m.version) + "\n" + b.Render(status) + "\n\n" + a.Render(buttons)
-	return l.Place(m.w, m.h, l.Center, l.Center, box.Render(body))
+	return m.framedPanel(min(52, m.w-10), strings.Split(body, "\n"))
 }
 
 func (m *model) receiveUpdate(v checkedUpdate) {

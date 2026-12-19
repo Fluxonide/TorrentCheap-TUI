@@ -100,12 +100,12 @@ func (m model) dialog() string {
 	if m.panel == "themes" {
 		n := min(len(themes), m.h-8)
 		start := viewport(m.themeTop, m.theme, len(themes), n)
-		body = []string{a.Render("Themes") + d.Render(fmt.Sprintf("    %02d / %02d", m.theme+1, len(themes))), "", a.Render("  ↓  ") + a.Render(strings.Repeat("━", w-15)) + d.Render("┄┄┄┄") + b.Render("  72%"), ""}
+		body = []string{a.Render("Themes") + d.Render(fmt.Sprintf("    %02d / %02d", m.theme+1, len(themes))), "", a.Render("  ↓  ") + a.Render(strings.Repeat("━", min(20, w-15))) + d.Render("┄┄┄┄") + b.Render("  72%"), ""}
 		for i := start; i < start+n; i++ {
 			x, y, z, _ := themes[i].styles()
-			name := fit("  "+themes[i].name, w-12)
+			name := fit("  "+themes[i].name, min(20, w-12))
 			if i == m.theme {
-				name = sel.Render(fit("› "+themes[i].name, w-12))
+				name = sel.Render(fit("› "+themes[i].name, min(20, w-12)))
 			}
 			mark := "  "
 			if i == m.saved {
@@ -114,6 +114,12 @@ func (m model) dialog() string {
 			body = append(body, name+"  "+x.Render("██")+" "+y.Render("██")+" "+z.Render("██")+mark)
 		}
 		body = append(body, "", d.Render("[↑↓] Preview [Enter] Save [Esc] Cancel"))
+	} else {
+		// Keep the key columns aligned while centering the shortcut list as a group.
+		width := l.Width(strings.Join(body[2:], "\n"))
+		for i := 2; i < len(body); i++ {
+			body[i] = fit(body[i], width)
+		}
 	}
 	return m.framedPanel(w, body)
 }
