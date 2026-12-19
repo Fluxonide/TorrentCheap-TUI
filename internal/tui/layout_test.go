@@ -52,3 +52,32 @@ func TestDeepPathClick(t *testing.T) {
 		t.Fatal("wrong breadcrumb")
 	}
 }
+
+func TestCenteredDialogs(t *testing.T) {
+	for _, width := range []int{48, 81, 120} {
+		m := navModel()
+		m.w = width
+		m.rows[0].Name = "資料.zip"
+		m.rows[0].File = true
+		for panel, title := range map[string]string{"confirm": "Confirm action", "actions": "Actions", "sort": "Sort by", "help": "Keyboard shortcuts", "update": "TorrentCheap updates", "themes": "Themes"} {
+			m.panel = panel
+			found := false
+			for _, line := range strings.Split(ansi.Strip(m.View()), "\n") {
+				if !strings.Contains(line, title) && !strings.Contains(line, "資料.zip") && !strings.Contains(line, "Delete this file") && !strings.Contains(line, "[y] Confirm") {
+					continue
+				}
+				found = true
+				_, inside, _ := strings.Cut(line, "│")
+				inside, _, _ = strings.Cut(inside, "│")
+				left := len(inside) - len(strings.TrimLeft(inside, " "))
+				right := len(inside) - len(strings.TrimRight(inside, " "))
+				if left-right > 2 || right-left > 2 {
+					t.Fatalf("off center: %s", line)
+				}
+			}
+			if !found {
+				t.Fatal(panel)
+			}
+		}
+	}
+}
