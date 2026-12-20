@@ -59,3 +59,26 @@ func TestFolderActionDuringLoad(t *testing.T) {
 		t.Fatal("lost actions key")
 	}
 }
+
+func TestCopyFolderHint(t *testing.T) {
+	m := navModel()
+	m.w = 48
+	m.rows[0].FullyDownloaded = new(true)
+	for _, nested := range []bool{false, true} {
+		if nested {
+			m.stack = m.rows[1:2]
+		}
+		next := step(m, "c")
+		if next.busy || !strings.Contains(ansi.Strip(next.View()), "Open folder, select a file, press [c]") {
+			t.Fatal("expected local file selection hint")
+		}
+		for _, o := range m.options() {
+			if o.key == "c" {
+				t.Fatal("folder offers copy")
+			}
+		}
+		if strings.Contains(step(m, "?").View(), "[c] Copy") {
+			t.Fatal("folder help offers copy")
+		}
+	}
+}

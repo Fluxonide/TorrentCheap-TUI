@@ -38,6 +38,9 @@ type transport func(*http.Request) (*http.Response, error)
 
 func (f transport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func TestActions(t *testing.T) {
+	oldOpen := openBrowser
+	defer func() { openBrowser = oldOpen }()
+	openBrowser = func(string) error { return nil }
 	oldCopy := copyLink
 	defer func() { copyLink = oldCopy }()
 	copyLink = func(string) error { return nil }
@@ -54,6 +57,9 @@ func TestActions(t *testing.T) {
 		})
 		m := model{token: "demo", w: 80, h: 24, rows: []api.Row{{File: path == "initiate-download", UserFileHash: "test", DownloadingStatus: "ACTIVE", Progress: 1, FullyDownloaded: new(true)}}}
 		key := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")}
+		if path == "initiate-zip-download" {
+			key.Runes = []rune("d")
+		}
 		if path == "accept-user-task" {
 			m.edit("Magnet")
 			m.input.SetValue("magnet:?xt=urn:btih:demo")

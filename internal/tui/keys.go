@@ -126,7 +126,11 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.choice = 0
 		} else if len(a) > 0 && m.tab == 0 {
 			f := a[m.pos]
-			if !f.File && k != "c" && k != "d" {
+			if !f.File && k == "c" {
+				m.note = "Open folder, select a file, press [c]"
+				return m, nil
+			}
+			if !f.File && k != "d" {
 				m.parents = append(m.parents, m.location())
 				m.stack = append(m.stack, f)
 				cmd = m.load(true)

@@ -40,6 +40,9 @@ func (m model) download(f api.Row, browser bool) tea.Cmd {
 		}
 		if browser {
 			if openBrowser(link) != nil {
+				if !f.File {
+					return reply{err: errors.New("Set a default browser and retry [d]")}
+				}
 				return reply{err: errors.New("Browser unavailable • use c to copy link")}
 			}
 			return reply{note: "Download sent to browser"}

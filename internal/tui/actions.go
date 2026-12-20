@@ -18,7 +18,7 @@ func (m model) options() []option {
 			} else if !rows[m.pos].File {
 				items = append(items, option{"l", "Open folder"})
 				if rows[m.pos].Ready() {
-					items = append(items, option{"d", "Download folder ZIP"}, option{"c", "Copy ZIP link"})
+					items = append(items, option{"d", "Download folder ZIP"})
 				}
 			}
 		}

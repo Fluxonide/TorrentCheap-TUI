@@ -88,12 +88,17 @@ func (m model) dialog() string {
 			"[n] New folder [/] Find",
 		}
 		if rows := m.visible(); len(rows) > 0 {
-			if rows[m.pos].File {
-				body = append(body, "[Enter] Copy link    [d] Download")
-			} else {
-				body = append(body, "[Enter] Open folder  [d] Download ZIP")
+			row := rows[m.pos]
+			if row.File && row.Ready() {
+				body = append(body, "[c] Copy link  [d] Download")
+			} else if !row.File {
+				hint := "[Enter] Open folder"
+				if row.Ready() {
+					hint += "  [d] Download ZIP"
+				}
+				body = append(body, hint)
 			}
-			body = append(body, "[c] Copy link  [e] Rename  [x] Delete")
+			body = append(body, "[e] Rename     [x] Delete")
 		}
 		body = append(body, "[a] Queue download on account", "[r] Refresh    [Tab] Switch tabs", "[t] Theme  [m] Compact  [L] Log out", "[u] Updates   [q] Quit   [Esc] Close")
 	}
