@@ -38,7 +38,7 @@ go build -o torrentcheap ./cmd/torrentcheap
 | `s` | Sort list (saved per view) |
 | `o` / `Space` | Open **Actions** menu (or click `⋮`) |
 | `a` | Add magnet or HTTP(S) URL |
-| `c` / `d` | Copy download URL / open in browser |
+| `c` / `d` | Copy a single file’s link / download a file or folder ZIP in the browser |
 | `n` / `e` / `x` (`Delete`) | New folder / rename / delete or stop |
 | `t` / `m` / `?` | Themes (21 presets) / compact mode / help |
 | `u` / `r` / `q` | Check updates / refresh / quit |
