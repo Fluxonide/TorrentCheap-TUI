@@ -45,19 +45,20 @@ type model struct {
 }
 type tick time.Time
 type reply struct {
-	submitted bool
-	reload    bool
-	auth      api.Session
-	note      string
-	rows      []api.Row
-	loaded    bool
-	err       error
+	generation uint64
+	submitted  bool
+	reload     bool
+	auth       api.Session
+	note       string
+	rows       []api.Row
+	loaded     bool
+	err        error
 }
 
 func timer() tea.Cmd { return tea.Tick(10*time.Second, func(t time.Time) tea.Msg { return tick(t) }) }
 func (m model) Init() tea.Cmd {
 	if m.token != "" {
-		return tea.Batch(timer(), checkRelease(m.version), m.load(true))
+		return tea.Batch(timer(), checkRelease(m.version), m.listCommand())
 	}
 	return tea.Batch(timer(), checkRelease(m.version), textinput.Blink)
 }
@@ -95,6 +96,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd = tea.Batch(timer(), cmd, m.refreshStorage(false), m.pollProgress(), m.checkAgain(false))
 		return m, cmd
 	case reply:
+		if v.loaded && v.generation != 0 && v.generation != m.generation {
+			return m, nil
+		}
 		queued := m.afterLoad
 		m.afterLoad = tea.KeyMsg{}
 		m.loading = false
@@ -132,10 +136,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.rows = v.rows
 			m.restoreLocation(b)
-			if queued.Type != 0 {
-				return m.key(queued)
-			}
 			cmd = m.refreshStorage(false)
+			if queued.Type != 0 {
+				next, action := m.key(queued)
+				return next, tea.Batch(cmd, action)
+			}
 
 		}
 	case tea.MouseMsg:
@@ -143,7 +148,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		return m.key(v)
 	default:
-		if m.mode != "" && !m.busy {
+		if m.mode != "" && (!m.busy || m.loading) {
 			m.input, cmd = m.input.Update(msg)
 			m.updateFilter()
 		}

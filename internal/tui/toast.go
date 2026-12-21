@@ -40,7 +40,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) toastBox() (int, []string) {
-	if m.busy && m.mode == "Magnet" {
+	if m.busy && !m.loading && m.mode == "Magnet" {
 		m.toast.text = "Queuing download…"
 	}
 	if m.toast.text == "" {

@@ -12,7 +12,8 @@ func New(email, version string) tea.Model {
 	m.saved = m.theme
 	s := keyring.Restore(m.email)
 	if s.Access != "" {
-		m.token, m.refresh, m.email, m.busy = s.Access, s.Refresh, s.Email, true
+		m.token, m.refresh, m.email = s.Access, s.Refresh, s.Email
+		m.busy, m.loading, m.generation = true, true, 1
 	} else {
 		m.edit("Email")
 	}

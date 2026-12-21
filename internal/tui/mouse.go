@@ -18,7 +18,7 @@ func hit(line, label string, x int) bool {
 }
 
 func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
-	if ev.Action != tea.MouseActionPress || m.w < 48 || m.h < 16 || (m.busy && !(m.refreshing && (ev.Button == tea.MouseButtonWheelUp || ev.Button == tea.MouseButtonWheelDown))) {
+	if ev.Action != tea.MouseActionPress || m.w < 48 || m.h < 16 || (m.busy && !m.loading) {
 		return m, nil
 	}
 	press := func(k string) (tea.Model, tea.Cmd) {

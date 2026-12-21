@@ -26,19 +26,20 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 	if m.busy {
-		if m.loading && m.tab == 0 && len(m.stack) > 0 {
-			switch k {
-			case "o", " ", "s", "?", "h", "left", "backspace":
+		if !m.loading {
+			return m, nil
+		}
+		if m.mode != "" {
+			m.afterLoad = tea.KeyMsg{}
+			if k == "enter" && m.mode != "Filter" && m.input.Value() != "" {
 				m.afterLoad = v
-			case "esc":
-				m.afterLoad = tea.KeyMsg{}
+				return m, nil
 			}
+			return m.inputKey(v)
 		}
-
-		if m.refreshing {
-			m.move(k)
+		if !m.allowDuringLoad(v) {
+			return m, nil
 		}
-		return m, nil
 	}
 	if m.mode != "" {
 		return m.inputKey(v)

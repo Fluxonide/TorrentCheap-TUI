@@ -97,6 +97,9 @@ func (m model) footer(rows []api.Row) (string, string) {
 			label = "Magnet / URL"
 		}
 		lines[0] = label + "  " + m.input.View()
+		if m.loading && m.afterLoad.Type != 0 {
+			lines[1] = dim.Render("Waiting for sync…  [Esc] Cancel")
+		}
 		if m.mode == "Filter" {
 			lines[1] = "[↑↓] Move   " + lines[1]
 		}

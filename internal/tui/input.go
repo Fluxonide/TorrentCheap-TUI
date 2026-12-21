@@ -23,6 +23,7 @@ func (m *model) edit(mode string) tea.Cmd {
 		m.input.SetValue(m.email)
 	}
 	if mode == "Filter" {
+		m.pending = nil
 		m.beforeSearch = m.location()
 		m.input.SetValue(m.filter)
 		m.input.CursorEnd()

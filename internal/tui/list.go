@@ -70,6 +70,8 @@ func (m model) content(a []api.Row, w int) []string {
 					}
 					line = name + muted.Render(bytes) + style.Render(status) + " ⋮"
 				}
+			} else if i == 0 && m.loading {
+				line = muted.Render("  Loading files…")
 			} else if i == 0 && !m.busy {
 				label := "No items here"
 				if m.filter != "" {
