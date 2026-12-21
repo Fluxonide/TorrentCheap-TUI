@@ -35,8 +35,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	m.toast.text = clean(text)
 	m.toast.id++
-	id := expireToast(m.toast.id)
-	return m, tea.Batch(cmd, tea.Tick(4*time.Second, func(time.Time) tea.Msg { return id }))
+	return m, tea.Batch(cmd, expireNotification(m.toast.id))
+}
+
+func expireNotification(id uint64) tea.Cmd {
+	return tea.Tick(4*time.Second, func(time.Time) tea.Msg { return expireToast(id) })
 }
 
 func (m model) toastBox() (int, []string) {
