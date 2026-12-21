@@ -27,18 +27,12 @@ func (m model) accountView() string {
 	a, b, dim, focus := themes[m.theme].styles()
 	width := min(m.w-10, 52)
 	s := m.storage.usage
-	slots, limit, private := "—", "—", "—"
+	slots, limit := "—", "—"
 	if s.MaxTaskSlots > 0 {
 		slots = fmt.Sprintf("%d / %d", s.UsedTaskSlots, s.MaxTaskSlots)
 	}
 	if s.MaxTaskTryTimeMins > 0 {
 		limit = eta(int64(s.MaxTaskTryTimeMins) * 60)
-	}
-	switch s.PrivateTorrentsAllowed {
-	case "Y":
-		private = "Allowed"
-	case "N":
-		private = "Not allowed"
 	}
 	row := func(label, value string) string { return dim.Render(fit(label, 21)) + fmt.Sprintf("%12s", value) }
 	status := "[r] Refresh"
@@ -49,7 +43,7 @@ func (m model) accountView() string {
 	}
 	lines := []string{
 		a.Render("My account"), b.Render(ansi.Truncate(clean(m.email), width, "…")), "",
-		m.storageLine(width), row("Download slots", slots), row("Task time limit", limit), row("Private torrents", private),
+		m.storageLine(width), row("Download slots", slots), row("Task time limit", limit),
 		dim.Render(strings.Repeat("─", width)),
 	}
 	for i, opt := range m.accountOptions() {

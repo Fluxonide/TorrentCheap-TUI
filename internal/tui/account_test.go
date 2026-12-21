@@ -18,7 +18,7 @@ func TestAccount(t *testing.T) {
 		m.w, m.h = width, 16
 		m.email = "example@example.invalid"
 		m.storage.updated = time.Now()
-		m.storage.usage = api.Storage{MaxSpaceBytes: 100 << 30, UsedSpaceBytes: 50 << 30, MaxTaskSlots: 5, UsedTaskSlots: 2, MaxTaskTryTimeMins: 2880, PrivateTorrentsAllowed: "N"}
+		m.storage.usage = api.Storage{MaxSpaceBytes: 100 << 30, UsedSpaceBytes: 50 << 30, MaxTaskSlots: 5, UsedTaskSlots: 2, MaxTaskTryTimeMins: 2880}
 		click := func(m model, label string) model {
 			for y, line := range strings.Split(ansi.Strip(m.View()), "\n") {
 				if i := strings.Index(line, label); i >= 0 {
@@ -30,7 +30,7 @@ func TestAccount(t *testing.T) {
 		}
 		page := click(m, "[p]")
 		view := ansi.Strip(page.View())
-		for _, text := range []string{"My account", m.email, "2 / 5", "48h", "Not allowed", "50%"} {
+		for _, text := range []string{"My account", m.email, "2 / 5", "48h", "50%"} {
 			if !strings.Contains(view, text) {
 				t.Fatal(view)
 			}
