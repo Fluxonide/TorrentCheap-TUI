@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	cache                            rowCache
 	toast                            toast
 	updates                          updateState
 	generation                       uint64
@@ -75,6 +76,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.themeTop = viewport(m.themeTop, m.theme, len(themes), m.h-8)
 		m.clamp(len(m.visible()))
+		m.cache = make(rowCache, min(256, max(0, m.h)))
 	case logoutResult:
 		return m.signedOut(v)
 	case storageResult:
@@ -135,6 +137,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.pending = nil
 			}
 			m.rows = v.rows
+			if m.cache == nil {
+				m.cache = make(rowCache, min(256, max(0, m.h)))
+			}
 			m.restoreLocation(b)
 			cmd = m.refreshStorage(false)
 			if queued.Type != 0 {

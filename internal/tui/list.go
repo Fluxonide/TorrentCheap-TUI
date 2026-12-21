@@ -10,7 +10,7 @@ func (m model) content(a []api.Row, w int) []string {
 	mint, _, muted, focus := themes[m.theme].styles()
 	n := m.pageSize()
 	start := viewport(m.top, m.pos, len(a), n)
-	lines := []string{}
+	lines := make([]string, 0, max(0, m.bodyHeight()))
 	if m.cards() {
 		for i := start; i < min(start+n, len(a)); i++ {
 			if i > start {
@@ -50,6 +50,11 @@ func (m model) content(a []api.Row, w int) []string {
 			line := ""
 			if i < len(a) {
 				f := a[i]
+				slot, key := m.cachedRow(i, w, &f)
+				if slot != nil && slot.key == key {
+					lines = append(lines, slot.line)
+					continue
+				}
 				icon := "  "
 				label := f.Name
 				if m.tab == 0 && !f.File {
@@ -69,6 +74,9 @@ func (m model) content(a []api.Row, w int) []string {
 						style = muted
 					}
 					line = name + muted.Render(bytes) + style.Render(status) + " ⋮"
+				}
+				if slot != nil {
+					*slot = renderedRow{key, line}
 				}
 			} else if i == 0 && m.loading {
 				line = muted.Render("  Loading files…")
