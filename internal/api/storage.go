@@ -3,8 +3,10 @@ package api
 import "errors"
 
 type Storage struct {
-	UsedSpaceBytes int64
-	MaxSpaceBytes  int64
+	MaxTaskSlots, UsedTaskSlots, MaxTaskTryTimeMins int
+	PrivateTorrentsAllowed                          string
+	UsedSpaceBytes                                  int64
+	MaxSpaceBytes                                   int64
 }
 
 func StorageUsage(token string) (Storage, error) {
