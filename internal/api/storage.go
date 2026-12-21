@@ -4,7 +4,6 @@ import "errors"
 
 type Storage struct {
 	MaxTaskSlots, UsedTaskSlots, MaxTaskTryTimeMins int
-	PrivateTorrentsAllowed                          string
 	UsedSpaceBytes                                  int64
 	MaxSpaceBytes                                   int64
 }
