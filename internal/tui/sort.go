@@ -1,52 +1,20 @@
 package tui
 
-import (
-	"cmp"
-	"slices"
-	"strings"
-	"time"
+import "strings"
 
-	"torrentcheap-tui/internal/api"
-)
+type sortOption struct{ label string }
 
-type sortOption struct {
-	label   string
-	compare func(a, b api.Row) int
-}
+var fileSorts = []sortOption{{"Default"}, {"Name"}, {"Size"}, {"Last changed"}, {"Type"}}
+var taskSorts = []sortOption{{"Default"}, {"Name"}, {"Size"}, {"Progress"}, {"Speed"}}
 
-func changed(r api.Row) int64 {
-	for _, value := range []string{r.ModifiedDateTime, r.CreatedDateTime} {
-		value = strings.Replace(value, " ", "T", 1)
-		for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04:05", "2006-01-02"} {
-			if t, err := time.Parse(layout, value); err == nil {
-				return t.UnixNano()
-			}
-		}
-	}
-	return 0
-}
-
-func nameOrder(a, b api.Row) int {
-	return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
-}
 func (m model) sortOptions() []sortOption {
-	opts := []sortOption{{"Default", nil}, {"Name", nameOrder}, {"Size", func(a, b api.Row) int { return cmp.Compare(a.SizeInBytes, b.SizeInBytes) }}}
 	if m.tab == 0 {
-		return append(opts, sortOption{"Last changed", func(a, b api.Row) int { return cmp.Compare(changed(a), changed(b)) }},
-			sortOption{"Type", func(a, b api.Row) int {
-				if a.File == b.File {
-					return 0
-				}
-				if a.File {
-					return 1
-				}
-				return -1
-			}})
+		return fileSorts
 	}
 	if m.scope == active {
-		opts = append(opts, sortOption{"Progress", func(a, b api.Row) int { return cmp.Compare(a.Progress, b.Progress) }}, sortOption{"Speed", func(a, b api.Row) int { return cmp.Compare(a.DownloadSpeedBytes, b.DownloadSpeedBytes) }})
+		return taskSorts
 	}
-	return opts
+	return taskSorts[:3]
 }
 
 func (m model) sortIndex() int {
@@ -54,23 +22,6 @@ func (m model) sortIndex() int {
 		return 0
 	}
 	return 1 + int(m.scope)
-}
-func (m model) orderRows(rows []api.Row) {
-	order := m.orders[m.sortIndex()]
-	if order.field == 0 {
-		return
-	}
-	compare := m.sortOptions()[order.field].compare
-	slices.SortStableFunc(rows, func(a, b api.Row) int {
-		v := compare(a, b)
-		if order.desc {
-			v = -v
-		}
-		if v == 0 {
-			return nameOrder(a, b)
-		}
-		return v
-	})
 }
 
 type sortOrder struct {

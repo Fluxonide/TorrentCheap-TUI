@@ -13,6 +13,7 @@ import (
 
 type model struct {
 	cache                            rowCache
+	index                            rowIndex
 	toast                            toast
 	updates                          updateState
 	generation                       uint64
@@ -136,6 +137,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				b = *m.pending
 				m.pending = nil
 			}
+			m.index = rowIndex{}
 			m.rows = v.rows
 			if m.cache == nil {
 				m.cache = make(rowCache, min(256, max(0, m.h)))

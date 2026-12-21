@@ -12,6 +12,7 @@ func (m *model) load(reset bool) tea.Cmd {
 	if reset {
 		m.pending = nil
 		m.rows, m.matches = nil, nil
+		m.index = rowIndex{}
 		m.filter = ""
 		m.pos, m.top = 0, 0
 	}
