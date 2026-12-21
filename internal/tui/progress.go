@@ -73,21 +73,38 @@ func (m *model) applyProgress(v progressUpdate) {
 	if v.err != nil || m.panel != "" || m.mode != "" || m.busy {
 		return
 	}
-	changed := make(map[string]api.Row, len(v.rows))
-	for _, r := range v.rows {
-		changed[r.UserFileHash] = r
+	changed := make(map[string]*api.Row, len(v.rows))
+	for i := range v.rows {
+		changed[v.rows[i].UserFileHash] = &v.rows[i]
 	}
-	m.rows = slices.Clone(m.rows)
-	for i, r := range m.rows {
-		if update, ok := changed[r.UserFileHash]; ok {
-			m.rows[i] = update
-
-		}
-	}
-	m.setFilter(m.filter)
+	// Progress doesn't affect file sorting or search. Only copy a snapshot
+	// when a displayed state actually changes.
+	m.rows = mergeProgress(m.rows, changed)
+	m.matches = mergeProgress(m.matches, changed)
 	if m.toast.text == notReadyNote {
 		if a := m.visible(); m.pos < len(a) && a[m.pos].Ready() {
 			m.toast.text = ""
 		}
 	}
+}
+
+func mergeProgress(rows []api.Row, changes map[string]*api.Row) []api.Row {
+	var result []api.Row
+	for i := range rows {
+		r := &rows[i]
+		u := changes[r.UserFileHash]
+		if u == nil || (r.Progress == u.Progress && r.DownloadingStatus == u.DownloadingStatus && r.Ready() == u.Ready() && r.Unknown() == u.Unknown()) {
+			continue
+		}
+		if result == nil {
+			result = slices.Clone(rows)
+		}
+		result[i].Progress = u.Progress
+		result[i].DownloadingStatus = u.DownloadingStatus
+		result[i].FullyDownloaded = u.FullyDownloaded
+	}
+	if result == nil {
+		return rows
+	}
+	return result
 }
