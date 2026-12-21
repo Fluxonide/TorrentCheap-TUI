@@ -41,6 +41,8 @@ go build -o torrentcheap ./cmd/torrentcheap
 | `c` / `d` | Copy a single file’s link / download a file or folder ZIP in the browser |
 | `n` / `e` / `x` (`Delete`) | New folder / rename / delete or stop |
 | `t` / `m` / `?` | Themes (21 presets) / compact mode / help |
+| `p` | My account, usage limits, private torrent permissions and app settings |
+| `L` | Log out on this device |
 | `u` / `r` / `q` | Check updates / refresh / quit |
 
 **Mouse:** click tabs, folders, breadcrumbs, or `⋮` actions; scroll wheel to move; right-click to go back/cancel; hold `Shift` while dragging to select text.
