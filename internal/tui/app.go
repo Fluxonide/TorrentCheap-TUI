@@ -17,5 +17,5 @@ func New(email, version string) tea.Model {
 	} else {
 		m.edit("Email")
 	}
-	return m
+	return &selectable{model: m}
 }
