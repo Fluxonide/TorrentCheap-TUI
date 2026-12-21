@@ -6,6 +6,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := v.String()
 	if m.panel != "" && k != "ctrl+c" {
+		if m.panel == "account" {
+			return m.accountKey(k)
+		}
 		if m.panel == "logout" {
 			return m.logoutKey(k)
 		}
@@ -86,6 +89,12 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "s":
 		m.panel = "sort"
 		m.draft = m.orders[m.sortIndex()]
+	case "p":
+		if m.token != "" {
+			m.panel = "account"
+			m.choice = 0
+			cmd = m.refreshStorage(false)
+		}
 	case "L":
 		if m.token != "" {
 			m.panel = "logout"

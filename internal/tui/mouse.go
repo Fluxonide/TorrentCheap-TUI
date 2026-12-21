@@ -97,6 +97,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 			}
 		}
 	}
+	if y == 0 && (hit(line, accountLabel, x) || hit(line, "[p]", x)) {
+		return press("p")
+	}
 	if y == 0 && hit(line, logoutLabel, x) {
 		return press("L")
 	}

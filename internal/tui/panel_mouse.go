@@ -6,6 +6,20 @@ import (
 )
 
 func (m model) panelClick(lines []string, x, y int, line string, press func(string) (tea.Model, tea.Cmd)) (tea.Model, tea.Cmd) {
+	if m.panel == "account" {
+		for _, opt := range m.accountOptions() {
+			if hit(line, "["+opt.key+"] "+opt.label, x) {
+				return press(opt.key)
+			}
+		}
+		if hit(line, "[r] Refresh", x) || hit(line, "[r] Retry", x) {
+			return press("r")
+		}
+		if hit(line, "[Esc] Back", x) {
+			return press("esc")
+		}
+		return m, nil
+	}
 	if m.panel == "logout" {
 		switch {
 		case hit(line, "[y] Log out", x):

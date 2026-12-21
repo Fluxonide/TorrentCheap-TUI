@@ -52,7 +52,7 @@ func (m model) listCommand() tea.Cmd {
 func (m *model) allowDuringLoad(v tea.KeyMsg) bool {
 	m.afterLoad = tea.KeyMsg{}
 	switch v.String() {
-	case "a", "n", "/", "s", "?", "m", "u", "t", "1", "2", "tab", "shift+tab", "ctrl+left", "ctrl+right", "F", "H", "esc", "backspace", "left", "h":
+	case "p", "a", "n", "/", "s", "?", "m", "u", "t", "1", "2", "tab", "shift+tab", "ctrl+left", "ctrl+right", "F", "H", "esc", "backspace", "left", "h":
 		return true
 	case "o", " ", "L":
 		m.afterLoad = v

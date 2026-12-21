@@ -30,11 +30,14 @@ func (m model) header(w int, title, tabs, badge string) string {
 	}
 	if m.mode == "" && !m.busy {
 		_, _, dim, _ := themes[m.theme].styles()
-		logout := dim.Render(logoutLabel)
-		if l.Width(title)+l.Width(badge)+l.Width(logout)+5 <= w {
-			badge += "   " + logout
+		controls := accountLabel + "  " + logoutLabel
+		space := w - l.Width(title) - 1
+		if l.Width(badge)+3+len(controls) <= space {
+			badge += "   " + dim.Render(controls)
+		} else if len(controls) <= space {
+			badge = dim.Render(controls)
 		} else {
-			badge = logout
+			badge = dim.Render("[p] " + logoutLabel)
 		}
 	}
 	return align(title, badge) + middle + align(tabs, m.storageLine(w-l.Width(tabs)-2))

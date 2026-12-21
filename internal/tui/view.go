@@ -13,6 +13,9 @@ func (m model) View() string {
 	if m.w < 48 || m.h < 16 {
 		return " Resize to 48 × 16 or larger • [Ctrl+C] exits"
 	}
+	if m.panel == "account" {
+		return m.accountView()
+	}
 	if m.panel == "logout" {
 		return m.logoutDialog()
 	}
