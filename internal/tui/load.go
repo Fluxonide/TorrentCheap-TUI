@@ -28,23 +28,14 @@ func (m model) listCommand() tea.Cmd {
 	if m.tab == 0 && len(m.stack) > 0 {
 		id = m.stack[len(m.stack)-1].UserFileHash
 	}
-	token, tab := m.token, m.tab
+	tab := m.tab
 	if tab == 1 && m.scope == completed {
 		tab = 2
 	}
-	auth := api.Session{Email: m.email, Access: token, Refresh: m.refresh}
-	return func() tea.Msg {
-		a, e := api.List(token, tab, id)
-		v := reply{generation: generation, rows: a, loaded: true, err: e}
-		if e == api.ErrUnauthorized && auth.Refresh != "" {
-			fresh, err := api.Renew(auth)
-			if err == nil {
-				v.auth = fresh
-				v.rows, v.err = api.List(fresh.Access, tab, id)
-			}
-		}
-		return v
-	}
+	return m.withSession(func(token string) reply {
+		rows, err := api.List(token, tab, id)
+		return reply{generation: generation, rows: rows, loaded: true, err: err}
+	})
 }
 
 // Keep local controls responsive while the list request is in flight.

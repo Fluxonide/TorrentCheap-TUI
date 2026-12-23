@@ -111,7 +111,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.mode = ""
 			m.input.Reset()
 		}
-		if v.auth.Access != "" && (v.err == nil || v.loaded) {
+		signedIn := m.token == "" && v.auth.Access != "" && v.err == nil
+		if v.auth.Access != "" {
 			m.token, m.refresh, m.email = v.auth.Access, v.auth.Refresh, v.auth.Email
 			if keyring.Save(v.auth) != nil {
 				m.warning = "Keyring unavailable • session not saved"
@@ -127,7 +128,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.token == "" {
 				cmd = m.edit("Password")
 			}
-		} else if v.auth.Access != "" && !v.loaded {
+		} else if signedIn {
 			cmd = m.load(true)
 		} else if v.reload {
 			cmd = tea.Batch(m.load(false), m.refreshStorage(true))
