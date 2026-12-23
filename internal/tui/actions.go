@@ -107,15 +107,15 @@ func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
 		f := m.visible()[m.pos]
 		m.busy = true
 		m.panel = ""
-		return m, func() tea.Msg {
+		return m, m.withSession(func(token string) reply {
 			var err error
 			if m.tab == 0 {
-				err = api.DeleteFile(m.token, f.UserFileHash)
+				err = api.DeleteFile(token, f.UserFileHash)
 			} else {
-				err = api.RemoveTask(m.token, f.TaskID, f.Completed)
+				err = api.RemoveTask(token, f.TaskID, f.Completed)
 			}
 			return reply{err: err, reload: true}
-		}
+		})
 	}
 	opts := m.options()
 	switch k {

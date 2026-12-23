@@ -29,8 +29,8 @@ var openBrowser = func(link string) error {
 }
 
 func (m model) download(f api.Row, browser bool) tea.Cmd {
-	return func() tea.Msg {
-		link, e := api.DownloadLink(m.token, f)
+	return m.withSession(func(token string) reply {
+		link, e := api.DownloadLink(token, f)
 		if e != nil {
 			return reply{err: e}
 		}
@@ -51,5 +51,5 @@ func (m model) download(f api.Row, browser bool) tea.Cmd {
 			return reply{err: errors.New("Clipboard unavailable • install wl-clipboard or xclip")}
 		}
 		return reply{note: "Download link copied"}
-	}
+	})
 }

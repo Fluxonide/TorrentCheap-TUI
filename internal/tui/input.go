@@ -91,12 +91,12 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.mode = ""
 			m.input.Reset()
 			m.busy = true
-			cmd = func() tea.Msg {
+			cmd = m.withSession(func(token string) reply {
 				if rename {
-					return reply{reload: true, err: api.Rename(m.token, id, s)}
+					return reply{reload: true, err: api.Rename(token, id, s)}
 				}
-				return reply{reload: true, err: api.NewFolder(m.token, id, s)}
-			}
+				return reply{reload: true, err: api.NewFolder(token, id, s)}
+			})
 		case "Magnet":
 			s = strings.TrimSpace(s)
 			if s == "" {
@@ -104,10 +104,10 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				break
 			}
 			m.busy = true
-			cmd = func() tea.Msg {
-				e := api.AddSource(m.token, s)
+			cmd = m.withSession(func(token string) reply {
+				e := api.AddSource(token, s)
 				return reply{note: "Queued • [2] Downloads", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}
-			}
+			})
 		}
 	} else {
 		m.input, cmd = m.input.Update(msg)
