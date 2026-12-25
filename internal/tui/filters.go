@@ -27,6 +27,9 @@ func category(r api.Row) transferFilter {
 func (m *model) showTransfers(scope transferFilter) tea.Cmd {
 	if m.tab == 0 {
 		m.tabs[0] = m.location()
+		if m.pending != nil {
+			m.tabs[0] = *m.pending
+		}
 	}
 	m.tab, m.scope = 1, scope
 	m.tabs[1] = bookmark{}

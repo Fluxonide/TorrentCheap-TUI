@@ -51,3 +51,13 @@ func TestDownloadsStartAtFirstRow(t *testing.T) {
 		t.Fatal("second download click missed")
 	}
 }
+
+func TestShowTransfersPreservesPendingTab0Bookmark(t *testing.T) {
+	m := navModel()
+	want := bookmark{pos: 2, top: 1, filter: "abc", id: "row-2"}
+	m.pending = &want
+	m.showTransfers(completed)
+	if m.tabs[0] != want {
+		t.Fatalf("got %+v, want %+v", m.tabs[0], want)
+	}
+}
