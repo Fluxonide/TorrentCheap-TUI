@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-const driveSettingsURL = "https://torrentcheap.com/settings"
+const driveSettingsURL = "https://torrentcheap.com/home/me/settings"
 
 type driveState struct {
 	target       api.Row
