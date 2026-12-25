@@ -10,6 +10,12 @@ An unofficial Bubble Tea terminal client for [torrentcheap.com](https://torrentc
 curl -fsSL https://raw.githubusercontent.com/Fluxonide/TorrentCheap-TUI/main/install.sh | sh -s -- rc
 ```
 
+**Uninstall** (pass `--purge` to also remove saved config and session):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Fluxonide/TorrentCheap-TUI/main/uninstall.sh | sh
+```
+
 **Windows** — download the `.exe` from [GitHub Releases](https://github.com/Fluxonide/TorrentCheap-TUI/releases).
 
 > Linux clipboard requires `wl-clipboard` (Wayland) or `xclip`/`xsel` (X11).
