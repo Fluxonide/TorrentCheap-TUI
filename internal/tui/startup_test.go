@@ -69,3 +69,26 @@ func TestSwitchWhileLoading(t *testing.T) {
 		t.Fatal("lost filter during sync")
 	}
 }
+
+func TestActionsDuringRefresh(t *testing.T) {
+	m := navModel()
+	m.load(true)
+	if next := step(m, "L"); next.panel != "logout" {
+		t.Fatalf("key L during initial load: panel = %q, want logout", next.panel)
+	}
+	for _, k := range []string{"o", "O", " ", "x", "X", "e", "E", "L"} {
+		m := navModel()
+		m.load(false)
+		next := step(m, k)
+		wantPanel := map[string]string{"o": "actions", "O": "actions", " ": "actions", "x": "confirm", "X": "confirm", "L": "logout"}[k]
+		if wantPanel != "" && next.panel != wantPanel {
+			t.Fatalf("key %q during refresh: panel = %q, want %q", k, next.panel, wantPanel)
+		}
+		if (k == "e" || k == "E") && next.mode != "Rename" {
+			t.Fatalf("key %q during refresh: mode = %q, want Rename", k, next.mode)
+		}
+	}
+	if next := step(navModel(), "O"); next.panel != "actions" {
+		t.Fatalf("uppercase O: panel = %q, want actions", next.panel)
+	}
+}

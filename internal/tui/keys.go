@@ -2,6 +2,14 @@ package tui
 
 import tea "github.com/charmbracelet/bubbletea"
 
+func normalizeKey(k string) string {
+	switch k {
+	case "O", "P", "A", "N", "S", "M", "U", "T", "R", "C", "E", "X", "Q", "J", "K":
+		return string(k[0] + ('a' - 'A'))
+	}
+	return k
+}
+
 func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	k := v.String()
@@ -28,7 +36,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.panelKey(k)
 		return m, nil
 	}
-	if k == "ctrl+c" || k == "q" && m.mode == "" {
+	if k == "ctrl+c" || (k == "q" || k == "Q") && m.mode == "" {
 		return m, tea.Quit
 	}
 	if m.busy {
@@ -50,6 +58,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.mode != "" {
 		return m.inputKey(v)
 	}
+	k = normalizeKey(k)
 	m.note = ""
 	if m.move(k) {
 		return m, nil
