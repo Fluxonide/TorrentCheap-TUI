@@ -9,16 +9,24 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
+const driveSettingsURL = "https://torrentcheap.com/settings"
+
 type driveState struct {
-	target  api.Row
-	conn    api.DriveConnection
-	preview api.DrivePreview
+	target       api.Row
+	conn         api.DriveConnection
+	preview      api.DrivePreview
+	needsConnect bool
 }
 
 type driveReply struct {
-	target  api.Row
-	conn    api.DriveConnection
-	preview api.DrivePreview
+	target       api.Row
+	conn         api.DriveConnection
+	preview      api.DrivePreview
+	needsConnect bool
+}
+
+func (m model) checkDrive() tea.Cmd {
+	return m.startDriveSave(api.Row{})
 }
 
 func (m model) startDriveSave(f api.Row) tea.Cmd {
@@ -32,7 +40,10 @@ func (m model) startDriveSave(f api.Row) tea.Cmd {
 		}
 		conn, ok := api.ActiveDrive(conns)
 		if !ok {
-			return reply{note: "Connect Google Drive on torrentcheap.com Settings"}
+			return reply{drive: &driveReply{target: f, needsConnect: true}}
+		}
+		if f.UserFileHash == "" {
+			return reply{note: "Google Drive connected (" + clean(conn.Email) + ")"}
 		}
 		preview, err := api.PreviewDriveSave(token, conn.ID, f.UserFileHash)
 		if err != nil {
@@ -45,6 +56,25 @@ func (m model) startDriveSave(f api.Row) tea.Cmd {
 func (m model) driveDialog() string {
 	a, b, d, sel := themes[m.theme].styles()
 	w := min(54, m.w-10)
+	if m.drive.needsConnect {
+		lines := []string{
+			a.Render("Connect Google Drive"),
+			d.Render("No active Google Drive connection found."),
+			"",
+			b.Render("Link Google Drive in Settings, then press [r]."),
+			"",
+		}
+		buttons := []string{"[Esc] Cancel", "[o] Open Settings"}
+		for i, label := range buttons {
+			if i == m.choice {
+				buttons[i] = sel.Render("▸ " + label + " ")
+			} else {
+				buttons[i] = b.Render("  " + label + " ")
+			}
+		}
+		lines = append(lines, strings.Join(buttons, "    "), "", d.Render("[r] Re-check  [←→] Choose  [Enter] Select"))
+		return m.framedPanel(w, lines)
+	}
 	p := m.drive.preview
 	filesLabel := fmt.Sprintf("%d files", p.Files)
 	if p.Files == 1 {
@@ -98,8 +128,29 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 			m.panel = ""
 			return m, nil
 		}
+		if m.drive.needsConnect {
+			return m.openDriveSettings()
+		}
+	case "o":
+		if m.drive.needsConnect {
+			return m.openDriveSettings()
+		}
+		return m, nil
+	case "r":
+		if m.drive.needsConnect {
+			m.busy = true
+			m.panel = ""
+			return m, m.startDriveSave(m.drive.target)
+		}
+		return m, nil
 	case "y":
+		if m.drive.needsConnect {
+			return m.openDriveSettings()
+		}
 	default:
+		return m, nil
+	}
+	if m.drive.needsConnect {
 		return m, nil
 	}
 	connID := m.drive.conn.ID
@@ -119,10 +170,31 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 	})
 }
 
+func (m model) openDriveSettings() (tea.Model, tea.Cmd) {
+	if openBrowser(driveSettingsURL) != nil {
+		m.note = "Browser unavailable • open " + driveSettingsURL
+		return m, nil
+	}
+	m.note = "Opened Settings • connect Drive then press [r]"
+	return m, nil
+}
+
 func (m model) driveClick(lines []string, x, y int, line string, press func(string) (tea.Model, tea.Cmd)) (tea.Model, tea.Cmd) {
 	left := strings.Index(line, "│")
 	if left < 0 || x <= left || x >= left+min(54, m.w-10)+5 {
 		return press("esc")
+	}
+	if m.drive.needsConnect {
+		if strings.Contains(line, "[Esc] Cancel") && hit(line, "[o] Open Settings", x) {
+			return press("o")
+		}
+		if hit(line, "[Esc] Cancel", x) {
+			return press("esc")
+		}
+		if hit(line, "[r] Re-check", x) {
+			return press("r")
+		}
+		return m, nil
 	}
 	if strings.Contains(line, "[Esc] Cancel") && hit(line, "[y] Save", x) {
 		return press("y")

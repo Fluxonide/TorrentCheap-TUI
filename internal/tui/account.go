@@ -18,6 +18,7 @@ func (m model) accountOptions() []option {
 	return []option{
 		{"t", "Theme  ·  " + themes[m.theme].name},
 		{"m", "Compact mode  ·  " + mode},
+		{"D", "Google Drive"},
 		{"u", "Check for updates"},
 		{"L", "Log out"},
 	}
@@ -79,6 +80,10 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 	case "m":
 		m.compact = !m.compact
 		m.clamp(len(m.visible()))
+	case "D":
+		m.panel = ""
+		m.busy = true
+		cmd = m.checkDrive()
 	case "t", "u", "L":
 		m.panel = ""
 		return m.key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)})

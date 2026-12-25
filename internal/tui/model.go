@@ -133,7 +133,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else if signedIn {
 			cmd = m.load(true)
 		} else if v.drive != nil {
-			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview}
+			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview, needsConnect: v.drive.needsConnect}
 			m.panel = "drive"
 			m.choice = 1
 		} else if v.reload {

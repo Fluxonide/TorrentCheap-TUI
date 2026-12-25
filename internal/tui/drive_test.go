@@ -75,22 +75,65 @@ func TestSaveToGoogleDriveFlow(t *testing.T) {
 
 func TestSaveToGoogleDriveNoConnection(t *testing.T) {
 	original := http.DefaultTransport
-	t.Cleanup(func() { http.DefaultTransport = original })
-
-	http.DefaultTransport = transport(func(r *http.Request) (*http.Response, error) {
-		return &http.Response{
-			StatusCode: 200,
-			Body:       io.NopCloser(strings.NewReader(`{"status":"SUCCESS","result":{"available":true,"connections":[]}}`)),
-		}, nil
+	origBrowser := openBrowser
+	t.Cleanup(func() {
+		http.DefaultTransport = original
+		openBrowser = origBrowser
 	})
+
+	connected := false
+	http.DefaultTransport = transport(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.Path {
+		case "/api/drive/connections":
+			if !connected {
+				return &http.Response{
+					StatusCode: 200,
+					Body:       io.NopCloser(strings.NewReader(`{"status":"SUCCESS","result":{"available":true,"connections":[]}}`)),
+				}, nil
+			}
+			return &http.Response{
+				StatusCode: 200,
+				Body: io.NopCloser(strings.NewReader(
+					`{"status":"SUCCESS","result":{"available":true,"connections":[{"id":51,"email":"demo@gmail.com","status":"ACTIVE","destination":"TorrentCheap"}]}}`,
+				)),
+			}, nil
+		case "/api/drive/saves/preview":
+			return &http.Response{
+				StatusCode: 200,
+				Body: io.NopCloser(strings.NewReader(
+					`{"status":"SUCCESS","result":{"files":1,"bytes":1024,"driveFree":5000,"slotsUsed":0,"slotsMax":2}}`,
+				)),
+			}, nil
+		}
+		t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+		return nil, nil
+	})
+
+	opened := ""
+	openBrowser = func(link string) error {
+		opened = link
+		return nil
+	}
 
 	m := navModel()
 	ready := true
 	m.rows[0].FullyDownloaded = &ready
 	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("D")})
 	m = step(next.(model), cmd())
-	if m.panel != "" || !strings.Contains(m.toast.text, "Connect Google Drive") {
-		t.Fatalf("expected connect hint, got panel=%q toast=%q", m.panel, m.toast.text)
+	if m.panel != "drive" || !m.drive.needsConnect || !strings.Contains(m.View(), "Connect Google Drive") {
+		t.Fatalf("expected connect drive dialog, got panel=%q drive=%+v", m.panel, m.drive)
+	}
+
+	m = step(m, "o")
+	if opened != driveSettingsURL {
+		t.Fatalf("expected browser opened to %q, got %q", driveSettingsURL, opened)
+	}
+
+	connected = true
+	next, cmd = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("r")})
+	m = step(next.(model), cmd())
+	if m.panel != "drive" || m.drive.needsConnect || m.drive.conn.ID != 51 {
+		t.Fatalf("expected drive save dialog after re-check, got panel=%q drive=%+v", m.panel, m.drive)
 	}
 }
 
