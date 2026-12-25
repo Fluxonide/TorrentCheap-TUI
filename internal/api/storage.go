@@ -4,6 +4,7 @@ import "errors"
 
 type Storage struct {
 	MaxTaskSlots, UsedTaskSlots, MaxTaskTryTimeMins int
+	MaxDriveUploadSlots, UsedDriveUploadSlots       int
 	UsedSpaceBytes                                  int64
 	MaxSpaceBytes                                   int64
 }

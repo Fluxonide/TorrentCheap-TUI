@@ -17,8 +17,11 @@ type Row struct {
 	Completed                                             bool            `json:"-"`
 	TaskID                                                json.RawMessage `json:"taskId"`
 	Name, UserFileHash, TaskName, TorrentName, TaskStatus string
+	TaskType, DriveEmail, DriveStatus                     string
 	File                                                  bool
 	SizeInBytes, TotalSizeBytes, DownloadSpeedBytes       int64
+	SpeedBps, BytesConfirmed, BytesTotal                  int64
+	FilesSaved, FilesTotal                                int
 	Progress                                              float64
 	TotalDoneBytes, ETASeconds                            int64
 	Failed                                                bool

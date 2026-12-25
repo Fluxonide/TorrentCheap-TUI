@@ -37,7 +37,19 @@ func List(token string, tab int, id string) ([]Row, error) {
 		if v.TaskName == "" {
 			rows[i].Name = v.TorrentName
 		}
-		rows[i].SizeInBytes = max(v.TotalSizeBytes, v.SizeInBytes)
+		rows[i].SizeInBytes = max(v.TotalSizeBytes, v.SizeInBytes, v.BytesTotal)
+		if rows[i].DownloadSpeedBytes == 0 && v.SpeedBps > 0 {
+			rows[i].DownloadSpeedBytes = v.SpeedBps
+		}
+		if rows[i].TotalDoneBytes == 0 && v.BytesConfirmed > 0 {
+			rows[i].TotalDoneBytes = v.BytesConfirmed
+		}
+		if v.TaskType == "DRIVE_UPLOAD" && v.DriveStatus != "" {
+			rows[i].TaskStatus = v.DriveStatus
+		}
+		if rows[i].ETASeconds <= 0 && rows[i].DownloadSpeedBytes > 0 && rows[i].SizeInBytes > rows[i].TotalDoneBytes {
+			rows[i].ETASeconds = (rows[i].SizeInBytes - rows[i].TotalDoneBytes) / rows[i].DownloadSpeedBytes
+		}
 	}
 	return rows, nil
 }
