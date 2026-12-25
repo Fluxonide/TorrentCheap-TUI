@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-var tabLabels = [...]string{"[1] Files", "[2] Downloads"}
+var tabLabels = [...]string{"[1] Files", "[2] Tasks"}
 
 func (m model) View() string {
 	if m.w < 48 || m.h < 16 {

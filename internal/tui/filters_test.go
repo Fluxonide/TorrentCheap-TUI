@@ -12,7 +12,7 @@ func TestActiveTransfersOnly(t *testing.T) {
 	m := step(navModel(), "2")
 	m = step(m, reply{loaded: true, rows: rows})
 	view := m.View()
-	if !strings.Contains(view, "No active downloads") || strings.Contains(view, "Finished") || strings.Contains(view, "Broken") {
+	if !strings.Contains(view, "No active tasks") || strings.Contains(view, "Finished") || strings.Contains(view, "Broken") {
 		t.Fatal(view)
 	}
 	rows = append(rows, api.Row{Name: "Running", TaskStatus: "DOWNLOADING"})

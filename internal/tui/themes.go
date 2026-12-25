@@ -74,7 +74,7 @@ func (m model) dialog() string {
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
 		"[Tab] [⇧Tab]  Switch tabs",
-		"[H] History   [F] Failed downloads",
+		"[H] History   [F] Failed tasks",
 		"[↑] [↓]       Move selection",
 		"[→] [←]       Open or go back",
 		"[o]           Actions for selection",

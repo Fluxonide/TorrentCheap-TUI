@@ -44,7 +44,7 @@ func TestPointer(t *testing.T) {
 			t.Fatal("back")
 		}
 		m.busy = false
-		click("Downloads")
+		click("Tasks")
 		if m.tab != 1 {
 			t.Fatal("tab")
 		}

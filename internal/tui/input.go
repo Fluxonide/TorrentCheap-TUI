@@ -110,7 +110,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.busy = true
 			cmd = m.withSession(func(token string) reply {
 				e := api.AddSource(token, s)
-				return reply{note: "Queued • [2] Downloads", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}
+				return reply{note: "Queued • [2] Tasks", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}
 			})
 		}
 	} else {

@@ -19,15 +19,15 @@ func (m model) content(a []api.Row, w int) []string {
 			lines = append(lines, themes[m.theme].transferCard(a[i], w, i == m.pos)...)
 		}
 		if len(a) == 0 {
-			msg := "No active downloads"
+			msg := "No active tasks"
 			if m.scope == failed {
-				msg = "No failed downloads"
+				msg = "No failed tasks"
 			}
 			if m.filter != "" {
 				msg = "No matches"
 			}
 			if m.busy && !m.refreshing {
-				msg = "Checking downloads…"
+				msg = "Checking tasks…"
 			}
 			lines = append(lines, muted.Render(msg))
 		}
