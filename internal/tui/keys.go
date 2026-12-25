@@ -22,6 +22,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.panel == "actions" || m.panel == "confirm" {
 			return m.actionKey(k)
 		}
+		if m.panel == "drive" {
+			return m.driveKey(k)
+		}
 		m.panelKey(k)
 		return m, nil
 	}
@@ -129,6 +132,16 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		} else if m.tab == 0 {
 			cmd = m.parent(len(m.stack) - 1)
+		}
+	case "D":
+		if m.tab == 0 && len(a) > 0 {
+			f := a[m.pos]
+			if !f.Ready() {
+				m.note = notReadyNote
+				return m, nil
+			}
+			m.busy = true
+			cmd = m.startDriveSave(f)
 		}
 	case "enter", "right", "l", "c", "d":
 		if len(a) > 0 && (m.tab != 0 || a[m.pos].File) && (k == "right" || k == "l" || k == "enter" && m.tab != 0) {

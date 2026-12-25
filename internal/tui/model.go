@@ -24,6 +24,7 @@ type model struct {
 	draft                            sortOrder
 	scope                            transferFilter
 	storage                          storageState
+	drive                            driveState
 	matches                          []api.Row
 	top, themeTop                    int
 	parents                          []bookmark
@@ -54,6 +55,7 @@ type reply struct {
 	note       string
 	rows       []api.Row
 	loaded     bool
+	drive      *driveReply
 	err        error
 }
 
@@ -130,6 +132,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		} else if signedIn {
 			cmd = m.load(true)
+		} else if v.drive != nil {
+			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview}
+			m.panel = "drive"
+			m.choice = 1
 		} else if v.reload {
 			cmd = tea.Batch(m.load(false), m.refreshStorage(true))
 		} else if v.loaded {

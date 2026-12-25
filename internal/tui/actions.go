@@ -14,11 +14,11 @@ func (m model) options() []option {
 	if m.tab == 0 {
 		if len(rows) > 0 {
 			if rows[m.pos].File && rows[m.pos].Ready() {
-				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"})
+				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"D", "Save to Google Drive"})
 			} else if !rows[m.pos].File {
 				items = append(items, option{"l", "Open folder"})
 				if rows[m.pos].Ready() {
-					items = append(items, option{"d", "Download folder ZIP"})
+					items = append(items, option{"d", "Download folder ZIP"}, option{"D", "Save to Google Drive"})
 				}
 			}
 		}

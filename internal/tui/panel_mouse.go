@@ -100,6 +100,9 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 		}
 		return m, nil
 	}
+	if m.panel == "drive" {
+		return m.driveClick(lines, x, y, line, press)
+	}
 	if m.panel == "help" {
 		return press("esc")
 	}

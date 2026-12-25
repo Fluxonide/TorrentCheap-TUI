@@ -66,8 +66,20 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 	}
 	amount := transferSize(f.TotalDoneBytes) + " / " + total
 	metrics := "↓ " + transferSize(f.DownloadSpeedBytes) + "/s    ETA: " + eta(f.ETASeconds)
+	if f.TaskType == "DRIVE_UPLOAD" {
+		metrics = "↑ " + transferSize(f.DownloadSpeedBytes) + "/s    ETA: " + eta(f.ETASeconds)
+		if f.FilesTotal > 1 {
+			metrics += fmt.Sprintf("    %d/%d files", f.FilesSaved, f.FilesTotal)
+		}
+		if f.DriveEmail != "" {
+			metrics += "    → " + clean(f.DriveEmail)
+		}
+	}
 	if f.Completed {
 		metrics = "Completed • [x] Remove history entry"
+		if f.TaskType == "DRIVE_UPLOAD" && f.DriveEmail != "" {
+			metrics = "Saved to Drive (" + clean(f.DriveEmail) + ") • [x] Remove history entry"
+		}
 	} else if f.Failed {
 		metrics = "Failed"
 	}

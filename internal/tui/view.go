@@ -26,6 +26,9 @@ func (m model) View() string {
 	if m.panel == "actions" || m.panel == "confirm" {
 		return m.actionDialog()
 	}
+	if m.panel == "drive" {
+		return m.driveDialog()
+	}
 	if m.panel == "sort" {
 		return m.sortDialog()
 	}

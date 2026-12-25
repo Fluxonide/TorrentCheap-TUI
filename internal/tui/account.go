@@ -44,8 +44,11 @@ func (m model) accountView() string {
 	lines := []string{
 		a.Render("My account"), b.Render(ansi.Truncate(clean(m.email), width, "…")), "",
 		m.storageLine(width), row("Download slots", slots), row("Task time limit", limit),
-		dim.Render(strings.Repeat("─", width)),
 	}
+	if s.MaxDriveUploadSlots > 0 {
+		lines = append(lines, row("Drive slots", fmt.Sprintf("%d / %d", s.UsedDriveUploadSlots, s.MaxDriveUploadSlots)))
+	}
+	lines = append(lines, dim.Render(strings.Repeat("─", width)))
 	for i, opt := range m.accountOptions() {
 		text := fmt.Sprintf("[%s] %s", opt.key, opt.label)
 		line := fit("  "+text, 33)
