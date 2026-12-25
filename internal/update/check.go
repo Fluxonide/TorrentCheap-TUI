@@ -44,9 +44,14 @@ func assetName() string {
 	return name
 }
 
+func validAsset(a Asset) bool {
+	return a.Name == assetName() && digestPattern.MatchString(a.Digest) && a.Size > 0 && a.Size <= 128<<20
+}
+
 func pick(current string, releases []Release) (Candidate, error) {
 	best := current
 	var asset Asset
+	sawNewer := false
 	for _, r := range releases {
 		if r.Draft || !valid(r.Tag) || r.Prerelease != (semver.Prerelease(r.Tag) != "") || semver.Compare(r.Tag, best) <= 0 {
 			continue
@@ -54,20 +59,20 @@ func pick(current string, releases []Release) (Candidate, error) {
 		if semver.Prerelease(current) == "" && r.Prerelease {
 			continue
 		}
-		best = r.Tag
-		asset = Asset{}
+		sawNewer = true
 		for _, a := range r.Assets {
-			if a.Name == assetName() {
+			if validAsset(a) {
+				best = r.Tag
 				asset = a
 				break
 			}
 		}
 	}
 	if best == current {
+		if sawNewer {
+			return Candidate{}, errors.New("No verified build for this platform")
+		}
 		return Candidate{}, nil
-	}
-	if !digestPattern.MatchString(asset.Digest) || asset.Size <= 0 || asset.Size > 128<<20 {
-		return Candidate{}, errors.New("No verified build for this platform")
 	}
 	return Candidate{best, asset}, nil
 }

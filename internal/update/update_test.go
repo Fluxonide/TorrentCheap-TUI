@@ -31,6 +31,14 @@ func TestChannels(t *testing.T) {
 	if _, err = pick("v1.0.0", releases); err == nil {
 		t.Fatal("accepted missing checksum")
 	}
+	good := []Asset{{assetName(), "sha256:" + strings.Repeat("1", 64), 10}}
+	mixed := []Release{
+		{"v1.3.0", false, false, nil},
+		{"v1.2.0", false, false, good},
+	}
+	if c, err = pick("v1.0.0", mixed); err != nil || c.Tag != "v1.2.0" {
+		t.Fatalf("expected fallback to v1.2.0, got %+v, %v", c, err)
+	}
 }
 
 func TestVerifiedReplacement(t *testing.T) {
