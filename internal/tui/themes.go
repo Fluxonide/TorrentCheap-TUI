@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	l "github.com/charmbracelet/lipgloss"
 	"os"
@@ -58,6 +59,9 @@ func readTheme() int {
 
 func saveTheme(i int) error {
 	f := themePath()
+	if f == "" {
+		return errors.New("Config directory unavailable")
+	}
 	if e := os.MkdirAll(filepath.Dir(f), 0700); e != nil {
 		return e
 	}
