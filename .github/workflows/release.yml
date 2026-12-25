@@ -58,4 +58,4 @@ jobs:
           fi
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            --title "TorrentCheap $GITHUB_REF_NAME" "${flags[@]}"
+            --title "$GITHUB_REF_NAME" "${flags[@]}"
