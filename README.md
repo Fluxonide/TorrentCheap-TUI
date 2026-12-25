@@ -26,14 +26,20 @@ curl -fsSL https://raw.githubusercontent.com/Fluxonide/TorrentCheap-TUI/main/uni
 go build -o torrentcheap ./cmd/torrentcheap && ./torrentcheap
 ```
 
-- `TC_EMAIL` prefills the login email; `--logout` clears the saved session (stored in the Linux desktop keyring via `secret-tool`).
-- Versioned builds auto-check GitHub for updates and update in-place with `u`.
+**Startup & Session:**
+- `--version` / `-v`: print the installed version and exit.
+- `--logout`: clear the saved session from the keyring and fallback file.
+- `TC_EMAIL`: prefill the sign-in email field.
+- **Remember login:** enabled by default on the sign-in screen (`Tab` or click to toggle). Sessions are saved in the Linux desktop keyring via `secret-tool`, with a `0600` file fallback at `~/.config/torrentcheap-tui/session.json` (`$XDG_CONFIG_HOME`), and auto-restored on startup.
+- **Updates:** versioned builds check GitHub for updates on startup and update in-place with `u`.
 
 ## Controls
 
 Press `?` in-app for all shortcuts.
 
-- **Navigate:** `↑`/`↓` or `j`/`k`, `Enter` to open/copy link, `Esc`/`Backspace` to go back, `1`/`2`/`Tab` to switch views, `/` to filter, `q` to quit
+- **Navigate:** `↑`/`↓` or `j`/`k`, `Enter`/`→`/`l` to open, `Esc`/`Backspace`/`←`/`h` to go back, `1`/`2`/`Tab` to switch between **Files** and **Tasks** (`H` history, `F` failed tasks), `/` to filter, `s` to sort, `r` to refresh
+- **Actions:** `a` add magnet or URL, `o`/`Space` actions menu, `d` download in browser / folder ZIP, `c` copy download link, `D` save to Google Drive, `n` new folder, `e` rename, `x`/`Delete` delete or stop
+- **Account & UI:** `p` My account (storage, download/Drive slots, Google Drive status), `t` themes, `m` compact mode, `u` updates, `L` log out, `q` quit
 - **Mouse:** click tabs, folders, breadcrumbs, or `⋮`; scroll to move; right-click to go back
 - **Select & Copy:** drag to select text, `Ctrl+C` or `y` to copy, `Esc` to clear (`Ctrl+C` quits with no selection)
 
