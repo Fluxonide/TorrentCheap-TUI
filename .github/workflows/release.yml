@@ -25,6 +25,7 @@ jobs:
           go test ./...
           go vet ./...
           sh -n install.sh
+          sh -n uninstall.sh
       - name: Build and verify binaries
         run: |
           bash scripts/build-release.sh "$GITHUB_REF_NAME"
