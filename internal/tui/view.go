@@ -48,7 +48,11 @@ func (m model) View() string {
 		}
 		box := l.NewStyle().Border(l.RoundedBorder()).BorderForeground(l.Color(themes[m.theme].secondary)).Padding(1, 2).Width(width)
 		m.input.Width = min(50, w-9)
-		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(m.signInBrand(width-4, title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Esc] Back  [Ctrl+C] Quit")))
+		remember := "[ ] Remember login"
+		if m.remember {
+			remember = "[x] Remember login"
+		}
+		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(m.signInBrand(width-4, title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n"+muted.Render(remember)+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Tab] Remember  [Esc] Back  [Ctrl+C] Quit")))
 	}
 	tabs := ""
 	for i, s := range tabLabels {

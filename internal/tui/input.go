@@ -46,6 +46,10 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.mode == "Magnet" {
 		m.note = ""
 	}
+	if k == "tab" && (m.mode == "Email" || m.mode == "Password") {
+		m.remember = !m.remember
+		return m, nil
+	}
 	if k == "esc" {
 		switch m.mode {
 		case "Email":

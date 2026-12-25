@@ -55,7 +55,7 @@ func (m model) logoutKey(k string) (tea.Model, tea.Cmd) {
 }
 
 func (m model) signedOut(result logoutResult) (tea.Model, tea.Cmd) {
-	next := model{w: m.w, h: m.h, theme: m.saved, saved: m.saved, orders: m.orders, compact: m.compact, version: m.version, updates: m.updates, generation: m.generation + 1, note: "Signed out"}
+	next := model{w: m.w, h: m.h, theme: m.saved, saved: m.saved, orders: m.orders, compact: m.compact, version: m.version, updates: m.updates, remember: true, generation: m.generation + 1, note: "Signed out"}
 	if result.err != nil {
 		next.note = "Signed out here. Saved session may remain."
 	}

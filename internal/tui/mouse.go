@@ -69,6 +69,9 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 		return m.panelClick(lines, x, y, line, press)
 	}
 	if m.token == "" {
+		if hit(line, "[x] Remember login", x) || hit(line, "[ ] Remember login", x) {
+			m.remember = !m.remember
+		}
 		return m, nil
 	}
 	if left, box := m.toastBox(); x >= left && x < m.w-2 && y >= len(lines)-len(box) {

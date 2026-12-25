@@ -43,7 +43,7 @@ type model struct {
 	input                            textinput.Model
 	mode, email, token, filter, note string
 	rows, stack                      []api.Row
-	busy                             bool
+	busy, remember                   bool
 }
 type tick time.Time
 type reply struct {
@@ -114,12 +114,12 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		signedIn := m.token == "" && v.auth.Access != "" && v.err == nil
 		if v.auth.Access != "" {
 			m.token, m.refresh, m.email = v.auth.Access, v.auth.Refresh, v.auth.Email
-			if keyring.Save(v.auth) != nil {
-				m.warning = "Keyring unavailable • session not saved"
+			if m.remember && keyring.Save(v.auth) != nil {
+				m.warning = "Session could not be saved"
 			}
 		}
 		if v.err == api.ErrUnauthorized && m.token != "" {
-			m = model{updates: m.updates, orders: m.orders, compact: m.compact, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, generation: m.generation + 1, note: "Session expired • sign in again"}
+			m = model{updates: m.updates, orders: m.orders, compact: m.compact, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, remember: m.remember, generation: m.generation + 1, note: "Session expired • sign in again"}
 			cmd = m.edit("Password")
 			return m, cmd
 		}
