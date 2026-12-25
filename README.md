@@ -20,18 +20,24 @@ curl -fsSL https://raw.githubusercontent.com/Fluxonide/TorrentCheap-TUI/main/uni
 
 > Linux clipboard requires `wl-clipboard` (Wayland) or `xclip`/`xsel` (X11).
 
-## Build & Run
+## Run
+
+```sh
+torrentcheap
+```
+
+**Startup & Session:**
+- `torrentcheap --version` / `-v`: print the installed version and exit.
+- `torrentcheap --logout`: clear the saved session from the keyring and fallback file.
+- `TC_EMAIL=you@example.com torrentcheap`: prefill the sign-in email field.
+- **Remember login:** enabled by default on the sign-in screen (`Tab` or click to toggle). Sessions are saved in the Linux desktop keyring via `secret-tool`, with a `0600` file fallback at `~/.config/torrentcheap-tui/session.json` (`$XDG_CONFIG_HOME`), and auto-restored on startup.
+- **Updates:** versioned builds check GitHub for updates on startup and update in-place with `u`.
+
+## Build from source
 
 ```sh
 go build -o torrentcheap ./cmd/torrentcheap && ./torrentcheap
 ```
-
-**Startup & Session:**
-- `--version` / `-v`: print the installed version and exit.
-- `--logout`: clear the saved session from the keyring and fallback file.
-- `TC_EMAIL`: prefill the sign-in email field.
-- **Remember login:** enabled by default on the sign-in screen (`Tab` or click to toggle). Sessions are saved in the Linux desktop keyring via `secret-tool`, with a `0600` file fallback at `~/.config/torrentcheap-tui/session.json` (`$XDG_CONFIG_HOME`), and auto-restored on startup.
-- **Updates:** versioned builds check GitHub for updates on startup and update in-place with `u`.
 
 ## Controls
 
