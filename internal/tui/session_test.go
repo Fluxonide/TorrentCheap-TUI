@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"torrentcheap-tui/internal/api"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -78,8 +79,21 @@ func TestIdleSubmission(t *testing.T) {
 				t.Fatal("lost renewed credentials")
 			}
 			if m.mode == "" && (!strings.Contains(m.toast.text, "Queued") || len(m.rows) == 0) {
+				t.Fatalf("unexpected state: toast=%q rows=%d", m.toast.text, len(m.rows))
+			}
+			if m.mode == "" && m.toast.text == "" {
 				t.Fatal("lost confirmation or file list")
 			}
 		})
+	}
+}
+
+func TestUnauthorizedPreservesGenerationAndCompact(t *testing.T) {
+	m := navModel()
+	m.compact = true
+	m.generation = 4
+	m = step(m, reply{err: api.ErrUnauthorized})
+	if m.mode != "Password" || !m.compact || m.generation <= 4 {
+		t.Fatalf("mode=%q compact=%v generation=%d", m.mode, m.compact, m.generation)
 	}
 }

@@ -119,7 +119,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		if v.err == api.ErrUnauthorized && m.token != "" {
-			m = model{updates: m.updates, orders: m.orders, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, note: "Session expired • sign in again"}
+			m = model{updates: m.updates, orders: m.orders, compact: m.compact, version: m.version, theme: m.saved, saved: m.saved, w: m.w, h: m.h, email: m.email, generation: m.generation + 1, note: "Session expired • sign in again"}
 			cmd = m.edit("Password")
 			return m, cmd
 		}
