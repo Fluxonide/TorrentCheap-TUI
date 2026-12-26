@@ -35,7 +35,7 @@ func (m model) accountView() string {
 	if s.MaxTaskTryTimeMins > 0 {
 		limit = eta(int64(s.MaxTaskTryTimeMins) * 60)
 	}
-	row := func(label, value string) string { return dim.Render(fit(label, 21)) + fmt.Sprintf("%12s", value) }
+	row := func(label, value string) string { return dim.Render(fit(label, 19)) + fmt.Sprintf("%14s", value) }
 	status := "[r] Refresh"
 	if m.storage.loading {
 		status = "Refreshing…"
@@ -49,6 +49,17 @@ func (m model) accountView() string {
 	if s.MaxDriveUploadSlots > 0 {
 		lines = append(lines, row("Drive slots", fmt.Sprintf("%d / %d", s.UsedDriveUploadSlots, s.MaxDriveUploadSlots)))
 	}
+	if m.storage.linkReady {
+		dl := m.storage.link
+		if !dl.Allowed {
+			lines = append(lines, row("Direct links", "Disabled"))
+		} else if dl.MaxBytes > 0 {
+			lines = append(lines, row("Direct links", formatAllowance(dl.RemainingBytes)+" left"))
+			if reset := formatResetDate(dl.ResetAt); reset != "" && (s.MaxDriveUploadSlots == 0 || m.h > 16) {
+				lines = append(lines, row("Direct reset", reset))
+			}
+		}
+	}
 	lines = append(lines, dim.Render(strings.Repeat("─", width)))
 	for i, opt := range m.accountOptions() {
 		text := fmt.Sprintf("[%s] %s", opt.key, opt.label)
@@ -59,6 +70,18 @@ func (m model) accountView() string {
 		lines = append(lines, line)
 	}
 	lines = append(lines, "", dim.Render(status+"   [Esc] Back"))
+	if excess := len(lines) + 2 - m.h; excess > 0 {
+		// Drop optional blank spacer lines on short terminals so the panel fits.
+		compact := make([]string, 0, len(lines))
+		for _, line := range lines {
+			if line == "" && excess > 0 {
+				excess--
+				continue
+			}
+			compact = append(compact, line)
+		}
+		lines = compact
+	}
 	return m.framedPanel(width, lines)
 }
 

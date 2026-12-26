@@ -19,6 +19,8 @@ func TestAccount(t *testing.T) {
 		m.email = "example@example.invalid"
 		m.storage.updated = time.Now()
 		m.storage.usage = api.Storage{MaxSpaceBytes: 100 << 30, UsedSpaceBytes: 50 << 30, MaxTaskSlots: 5, UsedTaskSlots: 2, MaxTaskTryTimeMins: 2880}
+		m.storage.linkReady = true
+		m.storage.link = api.LinkAllowance{Allowed: true, MaxBytes: 100 << 30, RemainingBytes: 100 << 30, ResetAt: "2027-01-01T00:00:00Z"}
 		click := func(m model, label string) model {
 			for y, line := range strings.Split(ansi.Strip(m.View()), "\n") {
 				if i := strings.Index(line, label); i >= 0 {
@@ -30,7 +32,7 @@ func TestAccount(t *testing.T) {
 		}
 		page := click(m, "[p]")
 		view := ansi.Strip(page.View())
-		for _, text := range []string{"My account", m.email, "2 / 5", "48h", "50%"} {
+		for _, text := range []string{"My account", m.email, "2 / 5", "48h", "50%", "100.0 GB left", "1 Jan 2027"} {
 			if !strings.Contains(view, text) {
 				t.Fatal(view)
 			}
@@ -52,6 +54,10 @@ func TestAccount(t *testing.T) {
 		}
 		if step(m, "p").panel != "account" {
 			t.Fatal("keyboard")
+		}
+		m.storage.usage.MaxDriveUploadSlots = 2
+		if l.Height(ansi.Strip(step(m, "p").View())) > m.h {
+			t.Fatal("account overflow with drive slots and direct links")
 		}
 	}
 }
