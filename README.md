@@ -2,6 +2,8 @@
 
 An unofficial Bubble Tea terminal client for [torrentcheap.com](https://torrentcheap.com).
 
+![TorrentCheap TUI](assets/screenshot.png)
+
 ## Install
 
 **Linux & macOS** (`x86_64` / `arm64`, installs to `~/.local/bin`):
