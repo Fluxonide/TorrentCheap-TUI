@@ -46,3 +46,14 @@ func TestReverseSelection(t *testing.T) {
 		t.Fatal("esc did not clear selection")
 	}
 }
+
+func TestOSC52Sequence(t *testing.T) {
+	t.Setenv("TMUX", "")
+	if got := osc52Sequence("hello"); got != "\x1b]52;c;aGVsbG8=\a" {
+		t.Fatalf("unexpected osc52: %q", got)
+	}
+	t.Setenv("TMUX", "/tmp/tmux-1000/default,1,0")
+	if got := osc52Sequence("hello"); got != "\x1bPtmux;\x1b\x1b]52;c;aGVsbG8=\a\x1b\\" {
+		t.Fatalf("unexpected tmux osc52: %q", got)
+	}
+}
