@@ -20,11 +20,13 @@ func TestCenteredShortcuts(t *testing.T) {
 					t.Fatal(line)
 				}
 			}
-			line := lines[len(lines)-2]
-			x := ansi.StringWidth(strings.Split(line, "[s] Sort by")[0]) + 1
-			next := step(m, tea.MouseMsg{Button: tea.MouseButtonLeft, X: x, Y: len(lines) - 2})
-			if next.panel != "sort" {
-				t.Fatal("sort click missed", width)
+			if tab == 0 {
+				line := lines[len(lines)-2]
+				x := ansi.StringWidth(strings.Split(line, "[s] Sort by")[0]) + 1
+				next := step(m, tea.MouseMsg{Button: tea.MouseButtonLeft, X: x, Y: len(lines) - 2})
+				if next.panel != "sort" {
+					t.Fatal("sort click missed", width)
+				}
 			}
 		}
 	}
@@ -36,7 +38,7 @@ func TestAddButton(t *testing.T) {
 			m := model{w: w, h: 24, tab: tab, token: "demo"}
 			m.orders[m.sortIndex()] = sortOrder{field: 3, desc: true}
 			text := ansi.Strip(m.View())
-			if strings.Contains(text, "[a] Add") != (tab == 0) || !strings.Contains(text, m.sortLabel()) || strings.Contains(text, "[d] Download") {
+			if strings.Contains(text, "[a] Add") != (tab == 0) || strings.Contains(text, m.sortLabel()) != (tab == 0) || strings.Contains(text, "[d] Download") {
 				t.Fatal(text)
 			}
 			lines := strings.Split(text, "\n")

@@ -17,12 +17,12 @@ func TestSort(t *testing.T) {
 		{Name: "alpha", SizeInBytes: 3, ModifiedDateTime: "2026-02-01T12:00:00Z", Progress: .1, DownloadSpeedBytes: 5},
 	}
 	for _, test := range []struct {
-		tab, field int
-		first      string
+		field int
+		first string
 	}{
-		{0, 1, "alpha"}, {0, 2, "Zulu"}, {0, 3, "Zulu"}, {0, 4, "alpha"}, {1, 3, "alpha"}, {1, 4, "Zulu"},
+		{1, "alpha"}, {2, "Zulu"}, {3, "Zulu"}, {4, "alpha"},
 	} {
-		m.tab = test.tab
+		m.tab = 0
 		m = step(step(m, "s"), tea.KeyHome)
 		for i := 0; i < test.field; i++ {
 			m = step(m, tea.KeyDown)
@@ -75,14 +75,16 @@ func TestRememberSort(t *testing.T) {
 	m := navModel()
 	m = step(step(step(step(m, "s"), tea.KeyDown), tea.KeyRight), tea.KeyEnter)
 	m.tab = 1
-	m = step(step(step(m, "s"), tea.KeyEnd), tea.KeyEnter)
-	m = step(step(step(m, "s"), tea.KeyHome), tea.KeyEsc)
+	if step(m, "s").panel != "" {
+		t.Fatal("sort opened on tasks")
+	}
 	saved := readOrders()
-	if saved[0] != (sortOrder{field: 1, desc: true}) || saved[1].field != 4 || saved != m.orders {
+	if saved[0] != (sortOrder{field: 1, desc: true}) || saved != m.orders {
 		t.Fatal(saved)
 	}
+	m.tab = 0
 	m = step(step(step(m, "s"), tea.KeyHome), tea.KeyEnter)
-	if readOrders()[1].field != 0 {
+	if readOrders()[0].field != 0 {
 		t.Fatal("default not restored")
 	}
 }

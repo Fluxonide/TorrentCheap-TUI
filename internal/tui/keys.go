@@ -99,8 +99,10 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.input.CursorEnd()
 		}
 	case "s":
-		m.panel = "sort"
-		m.draft = m.orders[m.sortIndex()]
+		if m.tab == 0 {
+			m.panel = "sort"
+			m.draft = m.orders[0]
+		}
 	case "p":
 		if m.token != "" {
 			m.panel = "account"

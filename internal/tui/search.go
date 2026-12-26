@@ -29,7 +29,10 @@ type rowIndex struct {
 
 func (m *model) matchRows() []api.Row {
 	query := strings.ToLower(strings.TrimSpace(m.filter))
-	order := m.orders[m.sortIndex()]
+	var order sortOrder
+	if m.tab == 0 {
+		order = m.orders[0]
+	}
 	if query == "" && m.tab == 0 && order.field == 0 {
 		return m.rows
 	}

@@ -49,15 +49,9 @@ func (m *model) orderRows(ids []int, order sortOrder) {
 		case 2:
 			v = cmp.Compare(a.SizeInBytes, b.SizeInBytes)
 		case 3:
-			if m.tab == 0 {
-				v = cmp.Compare(m.index.dates[i], m.index.dates[j])
-			} else {
-				v = cmp.Compare(a.Progress, b.Progress)
-			}
+			v = cmp.Compare(m.index.dates[i], m.index.dates[j])
 		case 4:
-			if m.tab == 1 {
-				v = cmp.Compare(a.DownloadSpeedBytes, b.DownloadSpeedBytes)
-			} else if a.File != b.File {
+			if a.File != b.File {
 				if a.File {
 					v = 1
 				} else {

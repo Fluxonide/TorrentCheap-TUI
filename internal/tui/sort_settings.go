@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var sortViews = [...]string{"files", "downloads", "history", "failed"}
+var sortViews = [...]string{"files"}
 
 func sortPath(i int) (string, error) {
 	root, err := os.UserConfigDir()

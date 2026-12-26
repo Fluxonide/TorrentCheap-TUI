@@ -5,24 +5,10 @@ import "strings"
 type sortOption struct{ label string }
 
 var fileSorts = []sortOption{{"Default"}, {"Name"}, {"Size"}, {"Last changed"}, {"Type"}}
-var taskSorts = []sortOption{{"Default"}, {"Name"}, {"Size"}, {"Progress"}, {"Speed"}}
 
-func (m model) sortOptions() []sortOption {
-	if m.tab == 0 {
-		return fileSorts
-	}
-	if m.scope == active {
-		return taskSorts
-	}
-	return taskSorts[:3]
-}
+func (m model) sortOptions() []sortOption { return fileSorts }
 
-func (m model) sortIndex() int {
-	if m.tab == 0 {
-		return 0
-	}
-	return 1 + int(m.scope)
-}
+func (m model) sortIndex() int { return 0 }
 
 type sortOrder struct {
 	field int
