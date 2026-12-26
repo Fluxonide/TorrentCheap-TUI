@@ -24,7 +24,11 @@ func (m model) header(w int, title, tabs, badge string) string {
 		if w >= inset+max(l.Width(title)+16, l.Width(tabs)+15) {
 			accent, _, _, _ := themes[m.theme].styles()
 			title = accent.Render(logo[0]) + "  " + title
-			middle = "\n" + accent.Render(logo[1]) + "\n"
+			mid := accent.Render(logo[1])
+			if dl := m.directLinkLine(w - l.Width(logo[1]) - 2); dl != "" {
+				mid = align(mid, dl)
+			}
+			middle = "\n" + mid + "\n"
 			tabs = accent.Render(logo[2]) + "  " + tabs
 		}
 	}

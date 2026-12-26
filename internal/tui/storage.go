@@ -13,13 +13,17 @@ import (
 
 type storageState struct {
 	usage           api.Storage
+	link            api.LinkAllowance
+	linkReady       bool
 	updated         time.Time
 	loading, failed bool
 }
 type storageResult struct {
-	token string
-	usage api.Storage
-	err   error
+	token   string
+	usage   api.Storage
+	err     error
+	link    api.LinkAllowance
+	linkErr error
 }
 
 func (m *model) refreshStorage(force bool) tea.Cmd {
@@ -29,8 +33,18 @@ func (m *model) refreshStorage(force bool) tea.Cmd {
 	m.storage.loading = true
 	token := m.token
 	return func() tea.Msg {
+		type linkReply struct {
+			link api.LinkAllowance
+			err  error
+		}
+		ch := make(chan linkReply, 1)
+		go func() {
+			link, err := api.DirectLinkAllowance(token)
+			ch <- linkReply{link, err}
+		}()
 		usage, err := api.StorageUsage(token)
-		return storageResult{token, usage, err}
+		lr := <-ch
+		return storageResult{token, usage, err, lr.link, lr.err}
 	}
 }
 
@@ -43,6 +57,10 @@ func (m *model) receiveStorage(v storageResult) {
 	m.storage.failed = v.err != nil
 	if v.err == nil {
 		m.storage.usage = v.usage
+	}
+	if v.linkErr == nil {
+		m.storage.link = v.link
+		m.storage.linkReady = true
 	}
 }
 
@@ -80,4 +98,61 @@ func (m model) storageLine(w int) string {
 		return a.Render(strings.Repeat("━", filled)) + dim.Render(strings.Repeat("┄", n-filled)) + "  " + label
 	}
 	return label
+}
+
+func formatResetDate(raw string) string {
+	t, err := time.Parse(time.RFC3339, strings.TrimSpace(raw))
+	if err != nil {
+		return ""
+	}
+	return t.UTC().Format("2 Jan 2006")
+}
+
+func formatAllowance(b int64) string {
+	const gb = 1 << 30
+	if b >= gb {
+		return fmt.Sprintf("%.1f GB", float64(b)/gb)
+	}
+	return size(b)
+}
+
+func (m model) directLinkLine(w int) string {
+	if !m.storage.linkReady || w < 16 {
+		return ""
+	}
+	a, _, dim, _ := themes[m.theme].styles()
+	l := m.storage.link
+	if !l.Allowed {
+		text := "Direct links off"
+		if len(text) <= w {
+			return dim.Render(text)
+		}
+		return ""
+	}
+	if l.MaxBytes <= 0 {
+		return ""
+	}
+	valStyle := a
+	if l.RemainingBytes <= 0 {
+		valStyle = color("#FF807F").Bold(true)
+	} else if float64(l.UsedBytes+l.ReservedBytes)/float64(l.MaxBytes) >= 0.85 {
+		valStyle = color("#EEC16A")
+	}
+	left := formatAllowance(l.RemainingBytes)
+	reset := formatResetDate(l.ResetAt)
+	if reset != "" {
+		full := "Direct " + left + " left · resets " + reset
+		if len(full) <= w {
+			return dim.Render("Direct ") + valStyle.Render(left+" left") + dim.Render(" · resets "+reset)
+		}
+		med := "Direct " + left + " · " + reset
+		if len(med) <= w {
+			return dim.Render("Direct ") + valStyle.Render(left) + dim.Render(" · "+reset)
+		}
+	}
+	short := "Direct " + left
+	if len(short) <= w {
+		return dim.Render("Direct ") + valStyle.Render(left)
+	}
+	return ""
 }
