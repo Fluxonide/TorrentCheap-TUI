@@ -47,7 +47,7 @@ Press `?` in-app for all shortcuts.
 - **Actions:** `a` add magnet or URL, `o`/`Space` actions menu, `d` download in browser / folder ZIP, `c` copy download link, `D` save to Google Drive, `n` new folder, `e` rename, `x`/`Delete` delete or stop
 - **Account & UI:** `p` My account (storage, download/Drive slots, Google Drive status), `t` themes, `m` compact mode, `u` updates, `L` log out, `q` quit
 - **Mouse:** click tabs, folders, breadcrumbs, or `⋮`; scroll to move; right-click to go back
-- **Select & Copy:** drag to select text, `Ctrl+C` or `y` to copy, `Esc` to clear (`Ctrl+C` quits with no selection)
+- **Select & Copy:** drag to select text, `y` to copy, `Esc` to clear (`Ctrl+C` always quits; `Shift+drag` for native `Ctrl+Shift+C`)
 
 ## Development
 

@@ -23,10 +23,17 @@ func TestSelectInsteadOfOpening(t *testing.T) {
 	if len(s.stack) > 0 || s.snapshot == nil || ansi.Strip(s.View()) != ansi.Strip(before) {
 		t.Fatal("drag triggered folder or changed layout")
 	}
-	_, cmd := s.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
+	_, cmd := s.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}})
 	s.Update(cmd())
 	if copied != "Folder" || s.snapshot != nil {
 		t.Fatalf("got %q", copied)
+	}
+	mouse(tea.MouseActionPress, 5)
+	mouse(tea.MouseActionMotion, 10)
+	mouse(tea.MouseActionRelease, 10)
+	_, quitCmd := s.Update(tea.KeyMsg{Type: tea.KeyCtrlC})
+	if quitCmd == nil || quitCmd() != tea.Quit() {
+		t.Fatal("ctrl+c did not quit")
 	}
 	mouse(tea.MouseActionPress, 6)
 	mouse(tea.MouseActionRelease, 6)

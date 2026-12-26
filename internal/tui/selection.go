@@ -56,7 +56,7 @@ func (s *selectable) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "esc":
 				s.clearSelection()
 				return s, nil
-			case "ctrl+c", "y":
+			case "y":
 				_, text := s.selection()
 				s.clearSelection()
 				if text == "" {
