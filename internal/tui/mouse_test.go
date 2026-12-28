@@ -68,3 +68,18 @@ func TestWheelBurst(t *testing.T) {
 	burst(tea.MouseButtonWheelDown, 2)
 	burst(tea.MouseButtonWheelUp, 1)
 }
+
+func TestTabPillPaddingClick(t *testing.T) {
+	m := model{w: 90, h: 26, token: "demo"}
+	y := m.tabRow()
+	line := ansi.Strip(strings.Split(m.View(), "\n")[y])
+	i := strings.Index(line, " [2] Tasks ")
+	if i < 0 {
+		t.Fatalf("missing padded tab in %q", line)
+	}
+	x := ansi.StringWidth(line[:i]) // left padding cell of [2] Tasks
+	next, _ := m.Update(tea.MouseMsg{X: x, Y: y, Button: tea.MouseButtonLeft, Action: tea.MouseActionPress})
+	if next.(model).tab != 1 {
+		t.Fatalf("expected tab 1 when clicking pill padding at x=%d", x)
+	}
+}

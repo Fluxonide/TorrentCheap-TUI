@@ -95,7 +95,7 @@ func (m model) mouse(ev tea.MouseMsg) (tea.Model, tea.Cmd) {
 	top := m.tabRow() + 3
 	if y == m.tabRow() {
 		for _, label := range tabLabels {
-			if hit(line, label, x) {
+			if hit(line, " "+label+" ", x) || hit(line, label, x) {
 				return press(label[1:2])
 			}
 		}
