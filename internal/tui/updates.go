@@ -42,7 +42,7 @@ func (m model) updateNotice() string {
 		return ""
 	}
 	if u.installed {
-		return "[u] Restart for " + u.candidate.Tag
+		return "✓ Updated " + m.version + " → " + u.candidate.Tag + " · [u] Restart for " + u.candidate.Tag
 	}
 	return "[u] Update available " + u.candidate.Tag
 }
@@ -68,26 +68,41 @@ func (m model) updateKey(k string) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateDialog() string {
-	a, b, d, _ := themes[m.theme].styles()
+	a, b, d, pill := themes[m.theme].styles()
 	u := m.updates
-	status, buttons := u.message, "[Esc] Close"
+	heading, status, buttons := "TorrentCheap updates", u.message, "[Esc] Close"
 	switch {
 	case u.checking:
-		status = "Checking GitHub…"
+		heading, status = "Checking for updates", "Querying GitHub releases…"
 	case u.installing:
-		status, buttons = "Downloading and verifying…", ""
+		heading, status, buttons = "Installing update", "Downloading and verifying…", ""
 	case u.installed:
-		status, buttons = "Restart torrentcheap to use "+u.candidate.Tag, "[q] Quit   [Esc] Close"
+		heading = "✓  Update installed"
+		status = "Restart torrentcheap to use " + u.candidate.Tag
+		buttons = "[q] Quit   [Esc] Close"
 	case u.candidate.Tag != "":
-		status = "Available  " + u.candidate.Tag
+		heading = "◆  Update available"
+		status = "A new release is ready"
 		if u.message != "" {
 			status += "\n" + u.message
 		}
 		buttons = "[Enter] Install   [Esc] Later"
 	}
 
-	body := a.Render("TorrentCheap updates") + "\n\n" + d.Render("Running    "+m.version) + "\n" + b.Render(status) + "\n\n" + a.Render(buttons)
-	return m.framedPanel(min(52, m.w-10), strings.Split(body, "\n"))
+	versionLine := d.Render("Running " + m.version)
+	if u.candidate.Tag != "" {
+		versionLine = d.Render(m.version) + "  " + a.Render("→") + "  " + pill.Padding(0, 1).Render(u.candidate.Tag)
+	}
+	lines := []string{
+		a.Render(heading),
+		"",
+		versionLine,
+		b.Render(status),
+	}
+	if buttons != "" {
+		lines = append(lines, "", a.Render(buttons))
+	}
+	return m.framedPanel(min(54, m.w-10), lines)
 }
 
 func (m *model) receiveUpdate(v checkedUpdate) {

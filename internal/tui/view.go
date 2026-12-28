@@ -97,7 +97,11 @@ func (m model) View() string {
 	if m.warning != "" {
 		footer = append(footer, gutter+mint.Render(fit(m.warning, w)))
 	}
-	footer = append(footer, center(iris.Render(m.updateNotice())), center(sub), center(help))
+	notice := iris.Render(m.updateNotice())
+	if m.updates.installed {
+		notice = mint.Render(m.updateNotice())
+	}
+	footer = append(footer, center(notice), center(sub), center(help))
 	m.overlayToast(footer)
 	return strings.Join([]string{
 		gutter + strings.ReplaceAll(head, "\n", "\n"+gutter), gutter + divider, gutter + strings.Join(lines, "\n"+gutter),
