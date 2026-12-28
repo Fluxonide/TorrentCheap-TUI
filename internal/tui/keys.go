@@ -23,6 +23,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.panel == "update" {
 			return m.updateKey(k)
 		}
+		if m.panel == "whatsnew" {
+			return m.whatsNewKey(k)
+		}
 		if m.panel == "sort" {
 			m.sortKey(k)
 			return m, nil

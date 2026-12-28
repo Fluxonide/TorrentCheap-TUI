@@ -63,10 +63,14 @@ type reply struct {
 
 func timer() tea.Cmd { return tea.Tick(10*time.Second, func(t time.Time) tea.Msg { return tick(t) }) }
 func (m model) Init() tea.Cmd {
-	if m.token != "" {
-		return tea.Batch(timer(), checkRelease(m.version), m.listCommand())
+	var exp tea.Cmd
+	if m.toast.id != 0 {
+		exp = expireNotification(m.toast.id)
 	}
-	return tea.Batch(timer(), checkRelease(m.version), textinput.Blink)
+	if m.token != "" {
+		return tea.Batch(timer(), exp, checkRelease(m.version), m.listCommand())
+	}
+	return tea.Batch(timer(), exp, checkRelease(m.version), textinput.Blink)
 }
 
 func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {

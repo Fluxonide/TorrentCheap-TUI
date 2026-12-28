@@ -22,6 +22,9 @@ func (m model) View() string {
 	if m.panel == "update" {
 		return m.updateDialog()
 	}
+	if m.panel == "whatsnew" {
+		return m.whatsNewDialog()
+	}
 	w := m.contentWidth()
 	if m.panel == "actions" || m.panel == "confirm" {
 		return m.actionDialog()

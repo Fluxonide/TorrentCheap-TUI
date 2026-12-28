@@ -39,3 +39,28 @@ func TestUpdatePrompt(t *testing.T) {
 		t.Fatal("missing restart prompt")
 	}
 }
+
+func TestWhatsNewBanner(t *testing.T) {
+	m := model{
+		w: 80, h: 18, token: "test", version: "v1.1.0", panel: "whatsnew",
+		updates: updateState{
+			justUpdatedFrom:  "v1.0.0",
+			justUpdatedNotes: "## What's Changed\n### Features\n- Instant tab switching cache\n- New OpenCode-style update banner\n### Fixes & Improvements\n- Fix scroll clamp after switching tabs\n- Guard empty task list",
+		},
+	}
+	view := ansi.Strip(m.View())
+	for _, want := range []string{"TorrentCheap Updated", "v1.0.0", "v1.1.0", "What's new", "Features", "• Instant tab switching cache", "[↑/↓] Scroll"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("missing %q in:\n%s", want, view)
+		}
+	}
+	scrolled, _ := m.key(tea.KeyMsg{Type: tea.KeyDown})
+	scrolled, _ = scrolled.(model).key(tea.KeyMsg{Type: tea.KeyDown})
+	if !strings.Contains(ansi.Strip(scrolled.View()), "Guard empty task list") {
+		t.Fatalf("expected scroll to reveal later items:\n%s", ansi.Strip(scrolled.View()))
+	}
+	next, _ := scrolled.(model).key(tea.KeyMsg{Type: tea.KeyEnter})
+	if next.(model).panel != "" {
+		t.Fatalf("expected whatsnew banner to dismiss on Enter, got panel=%q", next.(model).panel)
+	}
+}

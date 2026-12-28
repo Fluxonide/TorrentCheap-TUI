@@ -31,6 +31,9 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 		}
 		return m, nil
 	}
+	if m.panel == "whatsnew" {
+		return press("enter")
+	}
 	if m.panel == "update" {
 		if hit(line, "[Enter] Install", x) {
 			return press("enter")
