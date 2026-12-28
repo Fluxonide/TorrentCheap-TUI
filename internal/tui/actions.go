@@ -11,8 +11,9 @@ type option struct{ key, label string }
 func (m model) options() []option {
 	var items []option
 	rows := m.visible()
+	hasSel := m.pos >= 0 && m.pos < len(rows)
 	if m.tab == 0 {
-		if len(rows) > 0 {
+		if hasSel {
 			if rows[m.pos].File && rows[m.pos].Ready() {
 				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"D", "Save to Google Drive"})
 			} else if !rows[m.pos].File {
@@ -26,7 +27,7 @@ func (m model) options() []option {
 			items = append(items, option{"h", "Parent folder"})
 		}
 		items = append(items, option{"n", "New folder"})
-	} else if len(rows) > 0 {
+	} else if hasSel {
 		if rows[m.pos].Completed {
 			items = append(items, option{"x", "Remove history entry"})
 		} else if !rows[m.pos].Failed {
@@ -34,7 +35,7 @@ func (m model) options() []option {
 		}
 	}
 	items = append(items, option{"a", "Add magnet or URL"})
-	if m.tab == 0 && len(rows) > 0 {
+	if m.tab == 0 && hasSel {
 		items = append(items, option{"e", "Rename"}, option{"x", "Delete from cloud"})
 	}
 	return append(items, option{"r", "Refresh"})
@@ -44,7 +45,9 @@ func (m model) actionDialog() string {
 	a, b, d, sel := themes[m.theme].styles()
 	w := min(54, m.w-10)
 	name := "No selection"
-	if rows := m.visible(); len(rows) > 0 {
+	rows := m.visible()
+	hasSel := m.pos >= 0 && m.pos < len(rows)
+	if hasSel {
 		name = rows[m.pos].Name
 	}
 	lines := []string{a.Render("Actions"), d.Render(strings.TrimRight(fit(name, w), " ")), ""}
@@ -53,11 +56,11 @@ func (m model) actionDialog() string {
 		warning := "Delete this file from the cloud?"
 		if m.tab == 1 {
 			warning = "Stop this transfer?"
-			if m.visible()[m.pos].Completed {
+			if hasSel && rows[m.pos].Completed {
 				warning = "Remove only this history entry?"
 			}
 		}
-		if m.tab == 0 && !m.visible()[m.pos].File {
+		if m.tab == 0 && hasSel && !rows[m.pos].File {
 			warning = "Delete folder and ALL its contents?"
 		}
 		buttons := []string{"[Esc] Cancel", "[y] Confirm"}
@@ -104,7 +107,12 @@ func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
 		if k != "y" && k != "enter" {
 			return m, nil
 		}
-		f := m.visible()[m.pos]
+		rows := m.visible()
+		if m.pos < 0 || m.pos >= len(rows) {
+			m.panel = ""
+			return m, nil
+		}
+		f := rows[m.pos]
 		m.busy = true
 		m.panel = ""
 		return m, m.withSession(func(token string) reply {

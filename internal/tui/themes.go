@@ -91,7 +91,7 @@ func (m model) dialog() string {
 			"[o] Actions    [s] Sort by",
 			"[n] New folder [/] Find",
 		}
-		if rows := m.visible(); len(rows) > 0 {
+		if rows := m.visible(); m.pos >= 0 && m.pos < len(rows) {
 			row := rows[m.pos]
 			if row.File && row.Ready() {
 				body = append(body, "[c] Copy link  [d] Download")

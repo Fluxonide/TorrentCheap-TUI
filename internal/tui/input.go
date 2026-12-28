@@ -88,7 +88,13 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			rename := m.mode == "Rename"
 			id := ""
 			if rename {
-				id = m.visible()[m.pos].UserFileHash
+				rows := m.visible()
+				if m.pos < 0 || m.pos >= len(rows) {
+					m.mode = ""
+					m.input.Reset()
+					break
+				}
+				id = rows[m.pos].UserFileHash
 			} else if len(m.stack) > 0 {
 				id = m.stack[len(m.stack)-1].UserFileHash
 			}
