@@ -54,6 +54,13 @@ func (m model) footerRows(rows []api.Row) [2][]option {
 	add(0, "o", "[o] Actions")
 	if m.tab == 0 {
 		add(0, "s", m.sortLabel())
+	} else if m.tab == 1 {
+		if m.scope != completed {
+			add(0, "H", "[H] History")
+		}
+		if m.scope != failed {
+			add(0, "f", "[f] Failed")
+		}
 	}
 	if home && m.filter != "" {
 		add(0, "esc", "[Esc] Clear")

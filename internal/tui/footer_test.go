@@ -73,3 +73,19 @@ func TestAddButton(t *testing.T) {
 		}
 	}
 }
+
+func TestTasksFooterHistoryAndFailed(t *testing.T) {
+	m := model{w: 80, h: 24, tab: 1, token: "demo"}
+	lines := strings.Split(ansi.Strip(m.View()), "\n")
+	y := len(lines) - 2
+	for _, want := range []string{"[H] History", "[f] Failed"} {
+		if !strings.Contains(lines[y], want) {
+			t.Fatalf("missing %q in tasks footer: %q", want, lines[y])
+		}
+	}
+	x := strings.Index(lines[y], "[H] History")
+	next := step(m, tea.MouseMsg{X: x, Y: y, Button: tea.MouseButtonLeft})
+	if next.tab != 1 || next.scope != completed {
+		t.Fatalf("expected History scope on click, got tab=%d scope=%d", next.tab, next.scope)
+	}
+}
