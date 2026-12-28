@@ -14,11 +14,11 @@ import (
 type Row struct {
 	DownloadingStatus                                     string
 	FullyDownloaded                                       *bool
-	CreatedDateTime, ModifiedDateTime                     string
+	CreatedDateTime, ModifiedDateTime, CreatedDate        string
 	Completed                                             bool            `json:"-"`
 	TaskID                                                json.RawMessage `json:"taskId"`
 	Name, UserFileHash, TaskName, TorrentName, TaskStatus string
-	TaskType, DriveEmail, DriveStatus                     string
+	TaskType, DriveEmail, DriveStatus, InactivatedReason  string
 	File                                                  bool
 	SizeInBytes, TotalSizeBytes, DownloadSpeedBytes       int64
 	SpeedBps, BytesConfirmed, BytesTotal                  int64
@@ -30,6 +30,7 @@ type Row struct {
 type result struct {
 	Access, Refresh                                 string
 	Files, ActiveTasks, FailedTasks, CompletedTasks []Row
+	HasMoreCompleted                                bool
 }
 type params map[string]any
 

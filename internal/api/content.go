@@ -14,19 +14,30 @@ func List(token string, tab int, id string) ([]Row, error) {
 	if tab == 2 {
 		path = "/api/tasks/get-task-history"
 	}
-	if err := request(token, path, p, &r); err != nil {
-		return nil, err
-	}
-	if tab == 0 {
-		// Keep the list browsable on status lookup failure. Unknown folders cannot generate links.
-		if err := folderStatus(token, r.Files); err == ErrUnauthorized {
+	var rows []Row
+	if tab == 2 {
+		for page := 0; page < 50; page++ {
+			var pageRes result
+			if err := request(token, path, params{"page": page, "rows": 100}, &pageRes); err != nil {
+				return nil, err
+			}
+			rows = append(rows, pageRes.CompletedTasks...)
+			if !pageRes.HasMoreCompleted || len(pageRes.CompletedTasks) == 0 {
+				break
+			}
+		}
+	} else {
+		if err := request(token, path, p, &r); err != nil {
 			return nil, err
 		}
-		return r.Files, nil
-	}
-	rows := append(r.ActiveTasks, r.FailedTasks...)
-	if tab == 2 {
-		rows = r.CompletedTasks
+		if tab == 0 {
+			// Keep the list browsable on status lookup failure. Unknown folders cannot generate links.
+			if err := folderStatus(token, r.Files); err == ErrUnauthorized {
+				return nil, err
+			}
+			return r.Files, nil
+		}
+		rows = append(r.ActiveTasks, r.FailedTasks...)
 	}
 	for i, v := range rows {
 		// Tasks report percentages, while file progress is a fraction.
@@ -46,6 +57,9 @@ func List(token string, tab int, id string) ([]Row, error) {
 		}
 		if v.TaskType == "DRIVE_UPLOAD" && v.DriveStatus != "" {
 			rows[i].TaskStatus = v.DriveStatus
+		}
+		if rows[i].CreatedDateTime == "" && v.CreatedDate != "" {
+			rows[i].CreatedDateTime = v.CreatedDate
 		}
 		if rows[i].ETASeconds <= 0 && rows[i].DownloadSpeedBytes > 0 && rows[i].SizeInBytes > rows[i].TotalDoneBytes {
 			rows[i].ETASeconds = (rows[i].SizeInBytes - rows[i].TotalDoneBytes) / rows[i].DownloadSpeedBytes

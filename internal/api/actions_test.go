@@ -42,6 +42,35 @@ func TestAddSourceMagnetVariants(t *testing.T) {
 	}
 }
 
+func TestTaskHistoryPaginationAndFields(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+
+	pages := 0
+	http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		pages++
+		if pages == 1 {
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"hasMoreCompleted":true,"completedTasks":[{"taskId":1,"taskName":"First","createdDate":"2026-01-01 10:00:00","inactivatedReason":"Tracker error"}]}}`,
+			))}, nil
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+			`{"status":"SUCCESS","result":{"hasMoreCompleted":false,"completedTasks":[{"taskId":2,"taskName":"Second"}]}}`,
+		))}, nil
+	})
+
+	rows, err := List("tok", 2, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pages != 2 || len(rows) != 2 || rows[0].Name != "First" || rows[1].Name != "Second" {
+		t.Fatalf("unexpected pagination result: pages=%d rows=%+v", pages, rows)
+	}
+	if rows[0].CreatedDateTime != "2026-01-01 10:00:00" || rows[0].InactivatedReason != "Tracker error" {
+		t.Fatalf("unexpected mapped fields: %+v", rows[0])
+	}
+}
+
 func TestGetEnvelopeError(t *testing.T) {
 	old := http.DefaultTransport
 	defer func() { http.DefaultTransport = old }()
