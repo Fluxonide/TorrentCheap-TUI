@@ -25,12 +25,22 @@ func (m model) banner() [2]string {
 	return rows
 }
 
+// Larger 26 × 16 braille sampling of logo.svg for the sign-in screen.
+var signInLogo = []string{
+	"⠀⠀⠀⠀⣀⣤⣤⣤⣀⣀⣀⡀⠀",
+	"⠀⠀⢀⣾⠋⠤⠒⣤⡝⣷⣼⠟⠀",
+	"⠀⣰⠟⢿⣜⠛⠤⠒⣠⡿⠁⠀⠀",
+	"⠀⠈⠛⠛⠉⠛⠛⠛⠉⠀⠀⠀⠀",
+}
+
 func (m model) signInBrand(width int, title string) string {
 	a, _, dim, _ := themes[m.theme].styles()
-	icon := a.Render(strings.Join(logo, "\n"))
 	rows := m.banner()
-	if !m.compact && l.Width(icon)+2+l.Width(rows[0]) <= width {
+	art := logo
+	if !m.compact && l.Width(signInLogo[0])+2+l.Width(rows[0]) <= width {
+		art = signInLogo
 		title = rows[0] + "\n" + rows[1] + "\n" + dim.Render(m.version)
 	}
+	icon := a.Render(strings.Join(art, "\n"))
 	return l.JoinHorizontal(l.Center, icon, "  ", title)
 }
