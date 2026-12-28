@@ -156,4 +156,8 @@ func TestTransferCardEdgeCases(t *testing.T) {
 	if len(lines) != 4 || !strings.Contains(lines[1], "Pending") {
 		t.Fatalf("unexpected card: %#v", lines)
 	}
+	failedLines := themes[0].transferCard(api.Row{Name: "Bad", Failed: true, InactivatedReason: "Tracker timeout"}, 60, false)
+	if !strings.Contains(failedLines[3], "Failed • Tracker timeout") {
+		t.Fatalf("expected failure reason in card: %#v", failedLines)
+	}
 }

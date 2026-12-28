@@ -84,6 +84,9 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 		}
 	} else if f.Failed {
 		metrics = "Failed"
+		if reason := strings.TrimSpace(clean(f.InactivatedReason)); reason != "" {
+			metrics += " • " + reason
+		}
 	}
 	return []string{name, "  " + iris.Render(fit(status, w-2-ansi.StringWidth(amount))) + amount, "  " + bar + mint.Render(fmt.Sprintf("  %5.1f%%", p*100)), "  " + muted.Render(ansi.Truncate(metrics, w-2, "…"))}
 }
