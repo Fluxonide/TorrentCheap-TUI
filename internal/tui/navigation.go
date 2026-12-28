@@ -78,7 +78,11 @@ func (m *model) move(k string) bool {
 
 func (m *model) navigate(b bookmark) tea.Cmd {
 	cmd := m.load(true)
-	m.pending = &b
+	if len(m.rows) > 0 {
+		m.restoreLocation(b)
+	} else {
+		m.pending = &b
+	}
 	return cmd
 }
 func (m *model) parent(depth int) tea.Cmd {

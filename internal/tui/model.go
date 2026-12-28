@@ -13,6 +13,7 @@ import (
 
 type model struct {
 	cache                            rowCache
+	lists                            map[listKey][]api.Row
 	index                            rowIndex
 	toast                            toast
 	updates                          updateState
@@ -49,6 +50,7 @@ type model struct {
 type tick time.Time
 type reply struct {
 	generation uint64
+	listKey    listKey
 	submitted  bool
 	reload     bool
 	auth       api.Session
@@ -151,6 +153,14 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.index = rowIndex{}
 			m.rows = v.rows
+			if m.lists == nil {
+				m.lists = make(map[listKey][]api.Row)
+			}
+			key := v.listKey
+			if key == (listKey{}) && (m.tab != 0 || len(m.stack) > 0 || m.scope == completed) {
+				key = m.currentListKey()
+			}
+			m.lists[key] = v.rows
 			if m.cache == nil {
 				m.cache = make(rowCache, min(256, max(0, m.h)))
 			}

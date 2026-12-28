@@ -159,3 +159,34 @@ func TestFilesUseDetailRow(t *testing.T) {
 		}
 	}
 }
+
+func TestTabSwitchCache(t *testing.T) {
+	m := navModel()
+	m.load(true)
+	files := []api.Row{{Name: "Alpha", UserFileHash: "a"}, {Name: "Beta", UserFileHash: "b"}}
+	m = step(m, reply{loaded: true, generation: m.generation, listKey: listKey{tab: 0}, rows: files})
+	m = step(m, tea.KeyDown)
+	if m.pos != 1 {
+		t.Fatalf("expected pos 1 on files tab, got %d", m.pos)
+	}
+
+	// First switch to Tasks is a cache miss.
+	m = step(m, "2")
+	if m.tab != 1 || len(m.rows) != 0 || m.refreshing {
+		t.Fatalf("expected empty initial load on tasks tab, got len=%d refreshing=%v", len(m.rows), m.refreshing)
+	}
+	tasks := []api.Row{{Name: "TaskOne", TaskID: []byte(`"t1"`)}}
+	m = step(m, reply{loaded: true, generation: m.generation, listKey: listKey{tab: 1}, rows: tasks})
+
+	// Switching back to Files shows cached rows and restores selection immediately.
+	m = step(m, "1")
+	if m.tab != 0 || !m.refreshing || len(m.rows) != 2 || m.pos != 1 || m.rows[m.pos].Name != "Beta" {
+		t.Fatalf("expected instant cached files at pos 1, got tab=%d refreshing=%v len=%d pos=%d", m.tab, m.refreshing, len(m.rows), m.pos)
+	}
+
+	// Switching back to Tasks is also instant from cache.
+	m = step(m, "2")
+	if m.tab != 1 || !m.refreshing || len(m.rows) != 1 || m.rows[0].Name != "TaskOne" {
+		t.Fatalf("expected instant cached tasks, got tab=%d refreshing=%v len=%d", m.tab, m.refreshing, len(m.rows))
+	}
+}

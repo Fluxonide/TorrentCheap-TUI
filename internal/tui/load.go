@@ -5,25 +5,12 @@ import (
 	"torrentcheap-tui/internal/api"
 )
 
-func (m *model) load(reset bool) tea.Cmd {
-	m.generation++
-	m.afterLoad = tea.KeyMsg{}
-	m.polling = false
-	if reset {
-		m.pending = nil
-		m.rows, m.matches = nil, nil
-		m.index = rowIndex{}
-		m.filter = ""
-		m.pos, m.top = 0, 0
-	}
-	m.busy = true
-	m.loading = true
-	m.refreshing = !reset
-	return m.listCommand()
+type listKey struct {
+	tab int
+	id  string
 }
 
-func (m model) listCommand() tea.Cmd {
-	generation := m.generation
+func (m model) currentListKey() listKey {
 	id := ""
 	if m.tab == 0 && len(m.stack) > 0 {
 		id = m.stack[len(m.stack)-1].UserFileHash
@@ -32,9 +19,41 @@ func (m model) listCommand() tea.Cmd {
 	if tab == 1 && m.scope == completed {
 		tab = 2
 	}
+	return listKey{tab: tab, id: id}
+}
+
+func (m *model) load(reset bool) tea.Cmd {
+	m.generation++
+	m.afterLoad = tea.KeyMsg{}
+	m.polling = false
+	key := m.currentListKey()
+	if reset {
+		m.pending = nil
+		m.matches = nil
+		m.index = rowIndex{}
+		m.filter = ""
+		m.pos, m.top = 0, 0
+		if cached, ok := m.lists[key]; ok {
+			m.rows = cached
+			m.refreshing = true
+		} else {
+			m.rows = nil
+			m.refreshing = false
+		}
+	} else {
+		m.refreshing = true
+	}
+	m.busy = true
+	m.loading = true
+	return m.listCommand()
+}
+
+func (m model) listCommand() tea.Cmd {
+	generation := m.generation
+	key := m.currentListKey()
 	return m.withSession(func(token string) reply {
-		rows, err := api.List(token, tab, id)
-		return reply{generation: generation, rows: rows, loaded: true, err: err}
+		rows, err := api.List(token, key.tab, key.id)
+		return reply{generation: generation, listKey: key, rows: rows, loaded: true, err: err}
 	})
 }
 
