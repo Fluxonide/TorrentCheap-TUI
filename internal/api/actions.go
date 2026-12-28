@@ -8,7 +8,8 @@ import (
 )
 
 func AddSource(token, source string) error {
-	if strings.HasPrefix(source, "magnet:?xt=urn:") {
+	lower := strings.ToLower(source)
+	if strings.HasPrefix(lower, "magnet:?") && strings.Contains(lower, "xt=urn:") {
 		return AddMagnet(token, source)
 	}
 	u, err := url.Parse(source)
