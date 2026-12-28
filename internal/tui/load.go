@@ -44,7 +44,7 @@ func (m *model) allowDuringLoad(v tea.KeyMsg) bool {
 	m.afterLoad = tea.KeyMsg{}
 	k := normalizeKey(v.String())
 	switch k {
-	case "p", "L", "a", "n", "/", "s", "?", "m", "u", "t", "1", "2", "tab", "shift+tab", "ctrl+left", "ctrl+right", "F", "H", "esc", "backspace", "left", "h":
+	case "p", "L", "a", "n", "/", "s", "?", "m", "u", "t", "1", "2", "tab", "shift+tab", "ctrl+left", "ctrl+right", "f", "H", "esc", "backspace", "left", "h":
 		return true
 	case "o", " ", "x", "delete", "e", "c", "d", "D", "enter", "right", "l":
 		if m.refreshing {

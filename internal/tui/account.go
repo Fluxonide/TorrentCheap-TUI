@@ -103,12 +103,15 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 	case "m":
 		m.compact = !m.compact
 		m.clamp(len(m.visible()))
-	case "D":
+	case "d", "D":
 		m.panel = ""
 		m.acting = true
 		m.busy = true
 		cmd = m.checkDrive()
-	case "t", "u", "L":
+	case "t", "u", "l", "L":
+		if k == "l" {
+			k = "L"
+		}
 		m.panel = ""
 		return m.key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)})
 	}

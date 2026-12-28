@@ -77,13 +77,49 @@ func (m model) dialog() string {
 		"[H] History   [F] Failed tasks",
 		"[↑] [↓]       Move selection",
 		"[→] [←]       Open or go back",
-		"[o]           Actions for selection",
-		"[/]           Filter this list",
+		"[o] Actions   [s] Sort by   [/] Find",
+	}
+	if m.tab == 0 && len(m.stack) == 0 {
+		if rows := m.visible(); m.pos >= 0 && m.pos < len(rows) {
+			row := rows[m.pos]
+			if row.File && row.Ready() {
+				body = append(body, "[c] Copy link [d] Download  [D] Drive")
+			} else if !row.File && row.Ready() {
+				body = append(body, "[d] Download ZIP  [D] Drive")
+			}
+			body = append(body, "[n] New folder  [e] Rename  [x] Delete")
+		} else {
+			body = append(body, "[n] New folder")
+		}
+	}
+	body = append(body,
 		"[a]           Add magnet or URL",
-		"[s]           Sort by",
 		"[m] Compact   [p] My account",
 		"[t] Themes  [u] Updates  [L] Log out",
-		"[r] Refresh   [q] Quit   [Esc] Close"}
+		"[r] Refresh   [q] Quit   [Esc] Close",
+	)
+	if m.tab == 1 {
+		body = []string{a.Render("Keyboard shortcuts"), "",
+			"[Tab] [⇧Tab]  Switch tabs",
+			"[H] History   [F] Failed tasks",
+			"[↑] [↓]       Move selection",
+			"[o]           Actions for selection",
+			"[/]           Filter this list",
+			"[a]           Add magnet or URL",
+		}
+		if rows := m.visible(); m.pos >= 0 && m.pos < len(rows) {
+			if rows[m.pos].Completed {
+				body = append(body, "[x]           Remove history entry")
+			} else if !rows[m.pos].Failed {
+				body = append(body, "[x]           Stop transfer")
+			}
+		}
+		body = append(body,
+			"[m] Compact   [p] My account",
+			"[t] Themes  [u] Updates  [L] Log out",
+			"[r] Refresh   [q] Quit   [Esc] Close",
+		)
+	}
 	if m.tab == 0 && len(m.stack) > 0 {
 		body = []string{a.Render("Folder shortcuts"), "",
 			"[←] [Backspace] Parent folder",

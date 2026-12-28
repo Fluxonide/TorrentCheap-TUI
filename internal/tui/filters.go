@@ -51,5 +51,13 @@ func (m model) transferHeading(w, n int) string {
 	} else if n > 0 {
 		suffix = "Live • 10s"
 	}
+	if n > 0 && m.pos >= 0 && m.pos < n {
+		pos := fmt.Sprintf("%d / %d", m.pos+1, n)
+		if suffix != "" {
+			suffix = pos + "  " + suffix
+		} else {
+			suffix = pos
+		}
+	}
 	return accent.Render(fit(label, w-len([]rune(suffix)))) + dim.Render(suffix)
 }

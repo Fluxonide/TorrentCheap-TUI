@@ -55,7 +55,11 @@ func (m model) View() string {
 		if m.remember {
 			remember = "[x] Remember login"
 		}
-		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(m.signInBrand(width-4, title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n"+muted.Render(remember)+"\n\n"+mint.Render(note)+"\n"+muted.Render("[Enter] Next  [Tab] Remember  [Esc] Back  [Ctrl+C] Quit")))
+		hint := "[Enter] Next  [Tab] Remember  [Ctrl+C] Quit"
+		if m.mode == "Password" {
+			hint = "[Enter] Sign in  [Tab] Remember  [Esc] Back  [Ctrl+C] Quit"
+		}
+		return l.Place(m.w, m.h, l.Center, l.Center, box.Render(m.signInBrand(width-4, title)+"\n\n"+iris.Render("Sign in   /   "+m.mode)+"\n"+m.input.View()+"\n"+muted.Render(remember)+"\n\n"+mint.Render(note)+"\n"+muted.Render(hint)))
 	}
 	tabs := ""
 	for i, s := range tabLabels {

@@ -4,7 +4,7 @@ import tea "github.com/charmbracelet/bubbletea"
 
 func normalizeKey(k string) string {
 	switch k {
-	case "O", "P", "A", "N", "S", "M", "U", "T", "R", "C", "E", "X", "Q", "J", "K":
+	case "O", "P", "A", "N", "S", "M", "U", "T", "R", "C", "E", "X", "Q", "J", "K", "F":
 		return string(k[0] + ('a' - 'A'))
 	}
 	return k
@@ -63,9 +63,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.move(k) {
 		return m, nil
 	}
-	if k == "H" || k == "F" {
+	if k == "H" || k == "f" {
 		scope := completed
-		if k == "F" {
+		if k == "f" {
 			scope = failed
 		}
 		if m.tab == 1 && m.scope == scope {

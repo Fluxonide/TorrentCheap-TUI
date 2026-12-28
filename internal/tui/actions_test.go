@@ -161,3 +161,50 @@ func TestTransferCardEdgeCases(t *testing.T) {
 		t.Fatalf("expected failure reason in card: %#v", failedLines)
 	}
 }
+
+func TestUIUXImprovements(t *testing.T) {
+	// Tasks heading includes cursor position.
+	m := model{w: 80, h: 24, token: "demo", tab: 1, scope: failed, pos: 1}
+	head := m.transferHeading(60, 3)
+	if !strings.Contains(head, "Failed (3)") || !strings.Contains(head, "2 / 3") {
+		t.Fatalf("unexpected heading: %q", head)
+	}
+
+	// Context-aware help dialog.
+	m.tab = 0
+	m.rows = []api.Row{{Name: "Ready.mkv", File: true, DownloadingStatus: "ACTIVE", Progress: 1}}
+	m.pos = 0
+	m.panel = "help"
+	if v := m.View(); !strings.Contains(v, "[D] Drive") {
+		t.Fatal("root files help missing Drive shortcut")
+	}
+	m.tab = 1
+	m.scope = completed
+	m.rows = []api.Row{{Name: "T1", Completed: true}}
+	m.pos = 0
+	if v := m.View(); strings.Contains(v, "[s] Sort by") || !strings.Contains(v, "Remove history entry") {
+		t.Fatalf("unexpected tasks help: %s", v)
+	}
+
+	// Sign-in footer hints differ by step.
+	login := model{w: 80, h: 24, mode: "Email"}
+	if v := login.View(); strings.Contains(v, "[Esc] Back") || !strings.Contains(v, "[Enter] Next") {
+		t.Fatalf("unexpected email hint: %s", v)
+	}
+	login.mode = "Password"
+	if v := login.View(); !strings.Contains(v, "[Esc] Back") || !strings.Contains(v, "[Enter] Sign in") {
+		t.Fatalf("unexpected password hint: %s", v)
+	}
+
+	// Lowercase 'f' opens Failed tasks; lowercase 'd'/'l' work in Account panel.
+	fm := model{w: 80, h: 24, token: "demo"}
+	fm = step(fm, "f")
+	if fm.tab != 1 || fm.scope != failed {
+		t.Fatalf("expected Failed tasks on lowercase f, got tab=%d scope=%d", fm.tab, fm.scope)
+	}
+	am := model{w: 80, h: 24, token: "demo", panel: "account"}
+	am = step(am, "l")
+	if am.panel != "logout" {
+		t.Fatalf("expected logout panel on lowercase l in account, got %q", am.panel)
+	}
+}
