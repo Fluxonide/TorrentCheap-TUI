@@ -19,7 +19,7 @@ type model struct {
 	generation                       uint64
 	polling                          bool
 	afterLoad                        tea.KeyMsg
-	loading                          bool
+	loading, acting                  bool
 	orders                           [len(sortViews)]sortOrder
 	draft                            sortOrder
 	scope                            transferFilter
@@ -106,8 +106,13 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		queued := m.afterLoad
 		m.afterLoad = tea.KeyMsg{}
-		m.loading = false
-		m.busy, m.refreshing = false, false
+		if v.loaded {
+			m.loading = false
+			m.refreshing = false
+		} else {
+			m.acting = false
+		}
+		m.busy = m.loading || m.acting
 		m.note = v.note
 		if v.submitted && v.err == nil {
 			m.mode = ""
@@ -150,8 +155,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.cache = make(rowCache, min(256, max(0, m.h)))
 			}
 			m.restoreLocation(b)
+			if m.panel == "confirm" && len(m.visible()) == 0 {
+				m.panel = ""
+			}
 			cmd = m.refreshStorage(false)
-			if queued.Type != 0 {
+			if queued.Type != 0 && !m.acting {
 				next, action := m.key(queued)
 				return next, tea.Batch(cmd, action)
 			}

@@ -113,6 +113,7 @@ func (m model) actionKey(k string) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		f := rows[m.pos]
+		m.acting = true
 		m.busy = true
 		m.panel = ""
 		return m, m.withSession(func(token string) reply {

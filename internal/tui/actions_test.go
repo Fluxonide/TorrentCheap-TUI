@@ -107,6 +107,47 @@ func TestConfirmNavigation(t *testing.T) {
 	}
 }
 
+func TestRefreshAndActionConcurrency(t *testing.T) {
+	m := model{w: 80, h: 24, token: "demo", rows: []api.Row{{Name: "File", File: true, DownloadingStatus: "ACTIVE", Progress: 1, UserFileHash: "abc"}}}
+	m.load(false)
+	m = step(m, "x")
+	if m.panel != "confirm" {
+		t.Fatal("expected confirm panel during refresh")
+	}
+	m = step(m, reply{generation: m.generation, loaded: true, rows: nil})
+	if m.panel != "" {
+		t.Fatal("confirm panel should close when selection disappears")
+	}
+	_ = m.actionDialog()
+
+	// Rename queued during refresh when rows become empty must not panic.
+	m = model{w: 80, h: 24, token: "demo", rows: []api.Row{{Name: "File", File: true, UserFileHash: "abc"}}}
+	m.load(false)
+	m = step(m, "e")
+	m.input.SetValue("NewName")
+	m = step(m, tea.KeyEnter)
+	m = step(m, reply{generation: m.generation, loaded: true, rows: nil})
+	if m.mode != "" || m.acting {
+		t.Fatal("rename should abort cleanly when target disappears")
+	}
+
+	// Action + refresh in flight: busy stays true until both finish.
+	m = model{w: 80, h: 24, token: "demo", rows: []api.Row{{Name: "File", File: true, DownloadingStatus: "ACTIVE", Progress: 1, UserFileHash: "abc"}}}
+	m.load(false)
+	m = step(m, "d")
+	if !m.loading || !m.acting || !m.busy {
+		t.Fatal("expected both loading and acting")
+	}
+	m = step(m, reply{note: "Download sent to browser"})
+	if m.acting || !m.loading || !m.busy {
+		t.Fatal("busy must remain true while list refresh is still in flight")
+	}
+	m = step(m, reply{generation: m.generation, loaded: true, rows: m.rows})
+	if m.loading || m.busy {
+		t.Fatal("busy should clear after both finish")
+	}
+}
+
 func TestTransferCardEdgeCases(t *testing.T) {
 	if lines := themes[0].transferCard(api.Row{Name: "Task", TaskStatus: "   "}, 8, false); len(lines) != 4 {
 		t.Fatalf("unexpected narrow card: %#v", lines)

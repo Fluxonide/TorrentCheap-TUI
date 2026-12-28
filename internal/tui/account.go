@@ -105,6 +105,7 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 		m.clamp(len(m.visible()))
 	case "D":
 		m.panel = ""
+		m.acting = true
 		m.busy = true
 		cmd = m.checkDrive()
 	case "t", "u", "L":

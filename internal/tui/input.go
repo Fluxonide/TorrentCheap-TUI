@@ -73,6 +73,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			if s != "" {
 				m.mode = ""
 				m.input = textinput.Model{}
+				m.acting = true
 				m.busy = true
 				cmd = func() tea.Msg { t, e := api.Login(m.email, s); return reply{auth: t, err: e} }
 			}
@@ -100,6 +101,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			m.mode = ""
 			m.input.Reset()
+			m.acting = true
 			m.busy = true
 			cmd = m.withSession(func(token string) reply {
 				if rename {
@@ -113,6 +115,7 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.note = "Paste a magnet or URL"
 				break
 			}
+			m.acting = true
 			m.busy = true
 			cmd = m.withSession(func(token string) reply {
 				e := api.AddSource(token, s)

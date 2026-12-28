@@ -40,7 +40,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 	if m.busy {
-		if !m.loading {
+		if !m.loading || m.acting {
 			return m, nil
 		}
 		if m.mode != "" {
@@ -151,6 +151,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.note = notReadyNote
 				return m, nil
 			}
+			m.acting = true
 			m.busy = true
 			cmd = m.startDriveSave(f)
 		}
@@ -173,6 +174,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 					m.note = notReadyNote
 					return m, nil
 				}
+				m.acting = true
 				m.busy = true
 				cmd = m.download(f, k == "d")
 			}

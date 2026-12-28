@@ -138,6 +138,7 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "r":
 		if m.drive.needsConnect {
+			m.acting = true
 			m.busy = true
 			m.panel = ""
 			return m, m.startDriveSave(m.drive.target)
@@ -155,6 +156,7 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 	}
 	connID := m.drive.conn.ID
 	fileID := m.drive.target.UserFileHash
+	m.acting = true
 	m.busy = true
 	m.panel = ""
 	return m, m.withSession(func(token string) reply {
