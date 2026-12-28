@@ -48,18 +48,20 @@ func (theme palette) transferCard(f api.Row, w int, selected bool) []string {
 		f.TaskStatus = "Completed"
 		f.TotalDoneBytes = f.SizeInBytes
 	}
-	status := strings.ToLower(strings.ReplaceAll(clean(f.TaskStatus), "_", " "))
+	status := strings.TrimSpace(strings.ToLower(strings.ReplaceAll(clean(f.TaskStatus), "_", " ")))
 	if status == "" {
 		status = "pending"
 		if f.Failed {
 			status = "failed"
 		}
 	}
-	r := []rune(status)
-	status = strings.ToUpper(string(r[0])) + string(r[1:])
+	if r := []rune(status); len(r) > 0 {
+		status = strings.ToUpper(string(r[0])) + string(r[1:])
+	}
 	p := min(1., max(0., f.Progress))
-	filled := int(p * float64(w-10))
-	bar := mint.Render(strings.Repeat("━", filled)) + muted.Render(strings.Repeat("┄", w-10-filled))
+	barW := max(1, w-10)
+	filled := int(p * float64(barW))
+	bar := mint.Render(strings.Repeat("━", filled)) + muted.Render(strings.Repeat("┄", barW-filled))
 	total := "—"
 	if f.SizeInBytes > 0 {
 		total = transferSize(f.SizeInBytes)

@@ -106,3 +106,13 @@ func TestConfirmNavigation(t *testing.T) {
 		t.Fatal("must reopen with Cancel selected")
 	}
 }
+
+func TestTransferCardEdgeCases(t *testing.T) {
+	if lines := themes[0].transferCard(api.Row{Name: "Task", TaskStatus: "   "}, 8, false); len(lines) != 4 {
+		t.Fatalf("unexpected narrow card: %#v", lines)
+	}
+	lines := themes[0].transferCard(api.Row{Name: "Task", TaskStatus: "   "}, 40, false)
+	if len(lines) != 4 || !strings.Contains(lines[1], "Pending") {
+		t.Fatalf("unexpected card: %#v", lines)
+	}
+}
