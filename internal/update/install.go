@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -33,7 +34,51 @@ func (c Candidate) Install(current string) error {
 		return err
 	}
 	defer body.Close()
-	return replace(path, info, c.asset, body)
+	if err := replace(path, info, c.asset, body); err != nil {
+		return err
+	}
+	recordJustUpdated(current, c.Tag, c.Notes)
+	return nil
+}
+
+func updatedMarkerPath() string {
+	d, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(d, "torrentcheap-tui", "updated-from")
+}
+
+func recordJustUpdated(from, to, notes string) {
+	p := updatedMarkerPath()
+	if p == "" || !valid(from) || !valid(to) {
+		return
+	}
+	if os.MkdirAll(filepath.Dir(p), 0o700) == nil {
+		_ = os.WriteFile(p, []byte(from+"\n"+to+"\n"+strings.TrimSpace(notes)), 0o600)
+	}
+}
+
+// ConsumeJustUpdated returns the previous version and release notes once when opening a newly updated build.
+func ConsumeJustUpdated(current string) (string, string) {
+	p := updatedMarkerPath()
+	if p == "" || !valid(current) {
+		return "", ""
+	}
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return "", ""
+	}
+	_ = os.Remove(p)
+	parts := strings.SplitN(strings.TrimSpace(string(b)), "\n", 3)
+	if len(parts) < 2 || strings.TrimSpace(parts[1]) != current || !valid(strings.TrimSpace(parts[0])) {
+		return "", ""
+	}
+	notes := ""
+	if len(parts) == 3 {
+		notes = strings.TrimSpace(parts[2])
+	}
+	return strings.TrimSpace(parts[0]), notes
 }
 
 // Stage on the same filesystem. A failed or partial download never replaces the executable.

@@ -23,6 +23,7 @@ type Release struct {
 	Tag               string `json:"tag_name"`
 	Draft, Prerelease bool
 	Assets            []Asset
+	Body              string `json:"body"`
 }
 type Asset struct {
 	Name, Digest string
@@ -30,6 +31,7 @@ type Asset struct {
 }
 type Candidate struct {
 	Tag   string
+	Notes string
 	asset Asset
 }
 
@@ -51,6 +53,7 @@ func validAsset(a Asset) bool {
 func pick(current string, releases []Release) (Candidate, error) {
 	best := current
 	var asset Asset
+	var notes string
 	sawNewer := false
 	for _, r := range releases {
 		if r.Draft || !valid(r.Tag) || r.Prerelease != (semver.Prerelease(r.Tag) != "") || semver.Compare(r.Tag, best) <= 0 {
@@ -64,6 +67,7 @@ func pick(current string, releases []Release) (Candidate, error) {
 			if validAsset(a) {
 				best = r.Tag
 				asset = a
+				notes = r.Body
 				break
 			}
 		}
@@ -74,7 +78,7 @@ func pick(current string, releases []Release) (Candidate, error) {
 		}
 		return Candidate{}, nil
 	}
-	return Candidate{best, asset}, nil
+	return Candidate{Tag: best, Notes: notes, asset: asset}, nil
 }
 
 func fetch(url string, timeout time.Duration) (io.ReadCloser, error) {
