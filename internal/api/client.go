@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -65,7 +66,7 @@ func request(token, path string, p params, out any) error {
 		return fmt.Errorf("Server returned HTTP %d", resp.StatusCode)
 	}
 	dec := json.NewDecoder(io.LimitReader(resp.Body, 32<<20))
-	if p == nil {
+	if p == nil && !strings.HasPrefix(path, "/api/") {
 		return dec.Decode(out)
 	}
 	var env struct {

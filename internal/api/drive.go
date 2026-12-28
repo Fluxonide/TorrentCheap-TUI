@@ -28,9 +28,9 @@ type DriveSaveResult struct {
 }
 
 func DriveStatus(token string) (DriveConnections, error) {
-	var response struct{ Result DriveConnections }
-	err := request(token, "/api/drive/connections", nil, &response)
-	return response.Result, err
+	var res DriveConnections
+	err := request(token, "/api/drive/connections", nil, &res)
+	return res, err
 }
 
 func ActiveDrive(c DriveConnections) (DriveConnection, bool) {

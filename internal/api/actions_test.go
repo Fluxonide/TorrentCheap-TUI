@@ -41,3 +41,20 @@ func TestAddSourceMagnetVariants(t *testing.T) {
 		t.Fatal("expected error for magnet without xt=urn:")
 	}
 }
+
+func TestGetEnvelopeError(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+
+	http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+			`{"status":"FAILED","appsErrorMessages":[{"errorMessage":"Rate limited"}]}`,
+		))}, nil
+	})
+	if _, err := StorageUsage("tok"); err == nil || err.Error() != "Rate limited" {
+		t.Fatalf("StorageUsage err = %v", err)
+	}
+	if _, err := DriveStatus("tok"); err == nil || err.Error() != "Rate limited" {
+		t.Fatalf("DriveStatus err = %v", err)
+	}
+}

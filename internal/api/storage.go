@@ -20,16 +20,16 @@ type LinkAllowance struct {
 }
 
 func StorageUsage(token string) (Storage, error) {
-	var response struct{ Result Storage }
-	err := request(token, "/api/user-settings/limits", nil, &response)
-	if err == nil && response.Result.MaxSpaceBytes <= 0 {
+	var s Storage
+	err := request(token, "/api/user-settings/limits", nil, &s)
+	if err == nil && s.MaxSpaceBytes <= 0 {
 		err = errors.New("Storage limit unavailable")
 	}
-	return response.Result, err
+	return s, err
 }
 
 func DirectLinkAllowance(token string) (LinkAllowance, error) {
-	var response struct{ Result LinkAllowance }
-	err := request(token, "/api/user-settings/link-allowance", nil, &response)
-	return response.Result, err
+	var l LinkAllowance
+	err := request(token, "/api/user-settings/link-allowance", nil, &l)
+	return l, err
 }
