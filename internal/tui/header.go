@@ -37,7 +37,7 @@ func (m model) header(w int, title, tabs, badge string) string {
 			tabs = accent.Render(logo[2]) + "  " + tabs
 		}
 	}
-	if m.mode == "" && !m.busy {
+	if m.mode == "" && (m.refreshing || !m.busy) {
 		_, _, dim, _ := themes[m.theme].styles()
 		controls := accountLabel + "  " + logoutLabel
 		space := w - l.Width(title) - 1

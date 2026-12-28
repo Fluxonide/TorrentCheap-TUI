@@ -73,7 +73,7 @@ func (m model) View() string {
 		}
 	}
 	badge := iris.Render("● ") + muted.Render(themes[m.theme].name)
-	if m.busy {
+	if m.acting || (m.loading && !m.refreshing) {
 		badge = iris.Render("◌ syncing")
 	}
 	head := m.header(w, title, tabs, badge)
