@@ -181,7 +181,7 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 	}
 	if !m.busy {
-		m.clamp(len(a))
+		m.clamp(len(m.visible()))
 	}
 	return m, cmd
 }
