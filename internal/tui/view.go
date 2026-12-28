@@ -35,7 +35,7 @@ func (m model) View() string {
 	if m.panel != "" {
 		return m.dialog()
 	}
-	mint, iris, muted, _ := themes[m.theme].styles()
+	mint, iris, muted, pill := themes[m.theme].styles()
 	title := mint.Render("Torrent") + iris.Render("Cheap") + muted.Render(" "+m.version)
 	note := m.note
 	if note == "" {
@@ -60,12 +60,12 @@ func (m model) View() string {
 	tabs := ""
 	for i, s := range tabLabels {
 		if i > 0 {
-			tabs += "   "
+			tabs += " "
 		}
 		if i == m.tab {
-			tabs += mint.Underline(true).Render(s)
+			tabs += pill.Padding(0, 1).Render(s)
 		} else {
-			tabs += muted.Render(s)
+			tabs += muted.Padding(0, 1).Render(s)
 		}
 	}
 	badge := iris.Render("● ") + muted.Render(themes[m.theme].name)
