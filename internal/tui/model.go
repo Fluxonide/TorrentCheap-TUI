@@ -154,7 +154,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else if v.meta != nil {
 			m.openPickFiles(v.metaSource, *v.meta)
 		} else if v.drive != nil {
-			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview, needsConnect: v.drive.needsConnect}
+			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview, needsConnect: v.drive.needsConnect, isS3: v.drive.isS3}
 			m.panel = "drive"
 			m.choice = 1
 		} else if v.reload {

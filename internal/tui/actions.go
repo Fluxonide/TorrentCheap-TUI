@@ -15,11 +15,11 @@ func (m model) options() []option {
 	if m.tab == 0 {
 		if hasSel {
 			if rows[m.pos].File && rows[m.pos].Ready() {
-				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"D", "Save to Google Drive"})
+				items = append(items, option{"d", "Download in browser"}, option{"c", "Copy download link"}, option{"D", "Save to Google Drive"}, option{"S", "Save to S3 storage"})
 			} else if !rows[m.pos].File {
 				items = append(items, option{"l", "Open folder"})
 				if rows[m.pos].Ready() {
-					items = append(items, option{"d", "Download folder ZIP"}, option{"D", "Save to Google Drive"})
+					items = append(items, option{"d", "Download folder ZIP"}, option{"D", "Save to Google Drive"}, option{"S", "Save to S3 storage"})
 				}
 			}
 		}
@@ -81,6 +81,17 @@ func (m model) actionDialog() string {
 			lines = append(lines, line)
 		}
 		lines = append(lines, "", d.Render("[↑↓] Move [Enter] Select [Esc] Close"))
+	}
+	if excess := len(lines) + 2 - m.h; excess > 0 {
+		compact := make([]string, 0, len(lines))
+		for _, line := range lines {
+			if line == "" && excess > 0 {
+				excess--
+				continue
+			}
+			compact = append(compact, line)
+		}
+		lines = compact
 	}
 	return m.framedPanel(w, lines)
 }

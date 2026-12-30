@@ -16,6 +16,7 @@ type driveState struct {
 	conn         api.DriveConnection
 	preview      api.DrivePreview
 	needsConnect bool
+	isS3         bool
 }
 
 type driveReply struct {
@@ -23,6 +24,7 @@ type driveReply struct {
 	conn         api.DriveConnection
 	preview      api.DrivePreview
 	needsConnect bool
+	isS3         bool
 }
 
 func (m model) checkDrive() tea.Cmd {
@@ -53,15 +55,44 @@ func (m model) startDriveSave(f api.Row) tea.Cmd {
 	})
 }
 
+func (m model) startS3Save(f api.Row) tea.Cmd {
+	return m.withSession(func(token string) reply {
+		conns, err := api.S3Status(token)
+		if err != nil {
+			return reply{err: err}
+		}
+		if !conns.Available {
+			return reply{note: "S3 storage unavailable on this account"}
+		}
+		s, ok := api.ActiveS3(conns)
+		if !ok {
+			return reply{drive: &driveReply{target: f, needsConnect: true, isS3: true}}
+		}
+		conn := api.DriveConnection{ID: s.ID, Email: s.Label()}
+		if f.UserFileHash == "" {
+			return reply{note: "S3 storage connected (" + clean(conn.Email) + ")"}
+		}
+		preview, err := api.PreviewS3Save(token, s.ID, f.UserFileHash)
+		if err != nil {
+			return reply{err: err}
+		}
+		return reply{drive: &driveReply{target: f, conn: conn, preview: preview, isS3: true}}
+	})
+}
+
 func (m model) driveDialog() string {
 	a, b, d, sel := themes[m.theme].styles()
 	w := min(54, m.w-10)
+	fullName, shortName := "Google Drive", "Drive"
+	if m.drive.isS3 {
+		fullName, shortName = "S3 storage", "S3"
+	}
 	if m.drive.needsConnect {
 		lines := []string{
-			a.Render("Connect Google Drive"),
-			d.Render("No active Google Drive connection found."),
+			a.Render("Connect " + fullName),
+			d.Render("No active " + fullName + " connection found."),
 			"",
-			b.Render("Link Google Drive in Settings, then press [r]."),
+			b.Render("Link " + fullName + " in Settings, then press [r]."),
 			"",
 		}
 		buttons := []string{"[Esc] Cancel", "[o] Open Settings"}
@@ -87,16 +118,24 @@ func (m model) driveDialog() string {
 	row := func(label, value string) string {
 		return d.Render(fit(label, 14)) + b.Render(ansi.Truncate(value, max(10, w-14), "…"))
 	}
+	acctLabel := "Account"
+	if m.drive.isS3 {
+		acctLabel = "Storage"
+	}
 	lines := []string{
-		a.Render("Save to Google Drive"),
+		a.Render("Save to " + fullName),
 		d.Render(strings.TrimRight(fit(m.drive.target.Name, w), " ")),
 		"",
-		row("Account", dest),
+		row(acctLabel, dest),
 		row("Payload", filesLabel+" · "+size(p.Bytes)),
-		row("Drive free", size(p.DriveFree)),
-		row("Drive slots", fmt.Sprintf("%d / %d used", p.SlotsUsed, p.SlotsMax)),
-		"",
 	}
+	if p.DriveFree > 0 || !m.drive.isS3 {
+		lines = append(lines, row(shortName+" free", size(p.DriveFree)))
+	}
+	if p.SlotsMax > 0 || !m.drive.isS3 {
+		lines = append(lines, row(shortName+" slots", fmt.Sprintf("%d / %d used", p.SlotsUsed, p.SlotsMax)))
+	}
+	lines = append(lines, "")
 	buttons := []string{"[Esc] Cancel", "[y] Save"}
 	for i, label := range buttons {
 		if i == m.choice {
@@ -141,6 +180,9 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 			m.acting = true
 			m.busy = true
 			m.panel = ""
+			if m.drive.isS3 {
+				return m, m.startS3Save(m.drive.target)
+			}
 			return m, m.startDriveSave(m.drive.target)
 		}
 		return m, nil
@@ -156,17 +198,28 @@ func (m model) driveKey(k string) (tea.Model, tea.Cmd) {
 	}
 	connID := m.drive.conn.ID
 	fileID := m.drive.target.UserFileHash
+	isS3 := m.drive.isS3
 	m.acting = true
 	m.busy = true
 	m.panel = ""
 	return m, m.withSession(func(token string) reply {
-		res, err := api.SaveToDrive(token, connID, fileID)
+		var (
+			res api.DriveSaveResult
+			err error
+		)
+		shortName := "Drive"
+		if isS3 {
+			shortName = "S3"
+			res, err = api.SaveToS3(token, connID, fileID)
+		} else {
+			res, err = api.SaveToDrive(token, connID, fileID)
+		}
 		if err != nil {
 			return reply{err: err}
 		}
-		label := fmt.Sprintf("Saved to Drive (%d files) • [2] Tasks", res.Files)
+		label := fmt.Sprintf("Saved to %s (%d files) • [2] Tasks", shortName, res.Files)
 		if res.Files == 1 {
-			label = "Saved to Drive (1 file) • [2] Tasks"
+			label = fmt.Sprintf("Saved to %s (1 file) • [2] Tasks", shortName)
 		}
 		return reply{note: label, reload: m.tab == 1 && m.scope == active}
 	})
