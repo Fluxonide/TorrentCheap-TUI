@@ -43,23 +43,31 @@ func ActiveDrive(c DriveConnections) (DriveConnection, bool) {
 }
 
 func PreviewDriveSave(token string, connectionID int64, fileID string) (DrivePreview, error) {
+	return previewCloudSave(token, "/api/drive/saves/preview", connectionID, fileID)
+}
+
+func SaveToDrive(token string, connectionID int64, fileID string) (DriveSaveResult, error) {
+	return saveToCloud(token, "/api/drive/saves", connectionID, fileID)
+}
+
+func previewCloudSave(token, path string, connectionID int64, fileID string) (DrivePreview, error) {
 	if fileID == "" {
 		return DrivePreview{}, errors.New("Missing file ID")
 	}
 	var preview DrivePreview
-	err := request(token, "/api/drive/saves/preview", params{
+	err := request(token, path, params{
 		"connectionId": connectionID,
 		"fileIds":      []string{fileID},
 	}, &preview)
 	return preview, err
 }
 
-func SaveToDrive(token string, connectionID int64, fileID string) (DriveSaveResult, error) {
+func saveToCloud(token, path string, connectionID int64, fileID string) (DriveSaveResult, error) {
 	if fileID == "" {
 		return DriveSaveResult{}, errors.New("Missing file ID")
 	}
 	var res DriveSaveResult
-	err := request(token, "/api/drive/saves", params{
+	err := request(token, path, params{
 		"connectionId": connectionID,
 		"fileIds":      []string{fileID},
 	}, &res)
