@@ -8,6 +8,7 @@ import (
 	"torrentcheap-tui/internal/api"
 
 	tea "github.com/charmbracelet/bubbletea"
+	l "github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -37,7 +38,7 @@ func TestSaveToS3Flow(t *testing.T) {
 				`{"status":"SUCCESS","result":{"taskId":"task-7","files":2}}`,
 			))}, nil
 		default:
-			t.Fatalf("unexpected request: %s %s", r.URL.Path)
+			t.Fatalf("unexpected request: %s", r.URL.Path)
 			return nil, nil
 		}
 	})
@@ -62,3 +63,60 @@ func TestSaveToS3Flow(t *testing.T) {
 	if m.panel != "" || !strings.Contains(m.toast.text, "Saved to S3 (2 files)") {
 		t.Fatalf("expected S3 saved toast, got panel=%q toast=%q", m.panel, m.toast.text)
 	}
+}
+
+func TestCloudStoragePanel(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+	oldOpen := openBrowser
+	defer func() { openBrowser = oldOpen }()
+	var opened string
+	openBrowser = func(u string) error {
+		opened = u
+		return nil
+	}
+
+	http.DefaultTransport = transport(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.Path {
+		case "/api/drive/connections":
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"available":true,"connections":[{"id":1,"email":"demo@gmail.com","status":"ACTIVE"}]}}`,
+			))}, nil
+		case "/api/onedrive/connections":
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"available":true,"connections":[]}}`,
+			))}, nil
+		case "/api/s3/connections":
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"available":true,"storages":[{"id":7,"name":"R2","bucket":"media","status":"ACTIVE"}]}}`,
+			))}, nil
+		default:
+			t.Fatalf("unexpected request: %s", r.URL.Path)
+			return nil, nil
+		}
+	})
+
+	m := model{w: 80, h: 24, token: "demo", panel: "account"}
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("c")})
+	m = next.(model)
+	m = step(m, cmd())
+	if m.panel != "cloud" {
+		t.Fatalf("expected cloud panel, got %q", m.panel)
+	}
+	for _, size := range [][2]int{{48, 16}, {80, 24}} {
+		m.w, m.h = size[0], size[1]
+		view := ansi.Strip(m.View())
+		if l.Width(view) > m.w || l.Height(view) > m.h {
+			t.Fatalf("cloud panel overflow at %dx%d:\n%s", m.w, m.h, view)
+		}
+		for _, want := range []string{"Cloud storage", "Google Drive", "OneDrive", "S3 storage", "Not connected"} {
+			if !strings.Contains(view, want) {
+				t.Fatalf("missing %q in cloud panel:\n%s", want, view)
+			}
+		}
+	}
+	m = step(m, "o")
+	if opened != driveSettingsURL {
+		t.Fatalf("expected browser opened to %q, got %q", driveSettingsURL, opened)
+	}
+}

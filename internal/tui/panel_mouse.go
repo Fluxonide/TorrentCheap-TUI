@@ -136,6 +136,9 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 	if m.panel == "drive" {
 		return m.driveClick(lines, x, y, line, press)
 	}
+	if m.panel == "cloud" {
+		return m.cloudClick(line, x, press)
+	}
 	if m.panel == "help" {
 		return press("esc")
 	}

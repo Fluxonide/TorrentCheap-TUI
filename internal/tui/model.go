@@ -26,6 +26,7 @@ type model struct {
 	scope                            transferFilter
 	storage                          storageState
 	drive                            driveState
+	cloud                            cloudState
 	pick                             pickFilesState
 	pickFiles, settingsLoaded        bool
 	matches                          []api.Row
@@ -60,6 +61,7 @@ type reply struct {
 	rows       []api.Row
 	loaded     bool
 	drive      *driveReply
+	cloud      *cloudReply
 	settings   *api.UserSettings
 	meta       *api.MetaDetails
 	metaSource string
@@ -157,6 +159,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview, needsConnect: v.drive.needsConnect, isS3: v.drive.isS3}
 			m.panel = "drive"
 			m.choice = 1
+		} else if v.cloud != nil {
+			m.cloud = cloudState(*v.cloud)
+			m.panel = "cloud"
 		} else if v.reload {
 			cmd = tea.Batch(m.load(false), m.refreshStorage(true))
 		} else if v.loaded {

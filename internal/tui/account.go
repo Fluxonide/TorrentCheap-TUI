@@ -28,7 +28,7 @@ func (m model) accountOptions() []option {
 		{"t", "Theme  ·  " + themes[m.theme].name},
 		{"m", "Compact mode  ·  " + mode},
 		{"f", "Pick files  ·  " + pick},
-		{"D", "Google Drive"},
+		{"c", "Cloud storage"},
 		{"u", "Check for updates"},
 		{"L", "Log out"},
 	}
@@ -140,6 +140,11 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 			}
 			return reply{settings: &s, note: "Pick files: " + label}
 		})
+	case "c":
+		m.panel = ""
+		m.acting = true
+		m.busy = true
+		cmd = m.checkCloud()
 	case "d", "D":
 		m.panel = ""
 		m.acting = true
