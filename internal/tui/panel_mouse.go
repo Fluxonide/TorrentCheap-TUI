@@ -46,6 +46,36 @@ func (m model) panelClick(lines []string, x, y int, line string, press func(stri
 		}
 		return m, nil
 	}
+	if m.panel == "pickfiles" {
+		if !strings.Contains(line, "│") {
+			return press("esc")
+		}
+		switch {
+		case hit(line, "[Space] Toggle", x):
+			return press(" ")
+		case hit(line, "[a] All/None", x), hit(line, "[a] All", x):
+			return press("a")
+		case hit(line, "[Enter] Download", x), hit(line, "[Enter] Go", x):
+			return press("enter")
+		case hit(line, "[Esc] Cancel", x), hit(line, "[Esc] Back", x):
+			return press("esc")
+		}
+		top := 0
+		for top < len(lines) && !strings.Contains(lines[top], "╭") {
+			top++
+		}
+		// Header occupies 5 lines inside the frame (title, torrent name, summary, divider) + 1 border + 1 padding = 6 lines.
+		rowIdx := y - (top + 6)
+		files := m.pick.meta.Files
+		page := m.pick.pageSize(m.h)
+		vpTop := viewport(m.pick.top, m.pick.pos, len(files), page)
+		if rowIdx >= 0 && rowIdx < min(page, len(files)-vpTop) {
+			m.pick.pos = vpTop + rowIdx
+			m.pick.selected[m.pick.pos] = !m.pick.selected[m.pick.pos]
+			m.note = ""
+		}
+		return m, nil
+	}
 	if m.panel == "sort" {
 		if !strings.Contains(line, "│") {
 			return press("esc")

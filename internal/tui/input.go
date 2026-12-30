@@ -117,7 +117,17 @@ func (m model) inputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 			m.acting = true
 			m.busy = true
+			pick := m.pickFiles
 			cmd = m.withSession(func(token string) reply {
+				if pick && api.IsMagnet(s) {
+					meta, err := api.GetMetaDetails(token, s)
+					if err != nil {
+						return reply{err: err}
+					}
+					if len(meta.Files) > 0 {
+						return reply{meta: &meta, metaSource: s, submitted: true}
+					}
+				}
 				e := api.AddSource(token, s)
 				return reply{note: "Queued • [2] Tasks", err: e, reload: m.tab == 1 && m.scope == active, submitted: true}
 			})

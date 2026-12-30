@@ -26,6 +26,7 @@ type model struct {
 	scope                            transferFilter
 	storage                          storageState
 	drive                            driveState
+	pick                             pickFilesState
 	pickFiles, settingsLoaded        bool
 	matches                          []api.Row
 	top, themeTop                    int
@@ -60,6 +61,8 @@ type reply struct {
 	loaded     bool
 	drive      *driveReply
 	settings   *api.UserSettings
+	meta       *api.MetaDetails
+	metaSource string
 	err        error
 }
 
@@ -148,6 +151,8 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else if v.settings != nil {
 			m.pickFiles = v.settings.PickFilesEnabled()
 			m.settingsLoaded = true
+		} else if v.meta != nil {
+			m.openPickFiles(v.metaSource, *v.meta)
 		} else if v.drive != nil {
 			m.drive = driveState{target: v.drive.target, conn: v.drive.conn, preview: v.drive.preview, needsConnect: v.drive.needsConnect}
 			m.panel = "drive"

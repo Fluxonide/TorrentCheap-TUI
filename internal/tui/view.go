@@ -32,6 +32,9 @@ func (m model) View() string {
 	if m.panel == "drive" {
 		return m.driveDialog()
 	}
+	if m.panel == "pickfiles" {
+		return m.pickFilesDialog()
+	}
 	if m.panel == "sort" {
 		return m.sortDialog()
 	}

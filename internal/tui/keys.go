@@ -36,6 +36,9 @@ func (m model) key(v tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.panel == "drive" {
 			return m.driveKey(k)
 		}
+		if m.panel == "pickfiles" {
+			return m.pickFilesKey(k)
+		}
 		m.panelKey(k)
 		return m, nil
 	}
