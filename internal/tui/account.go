@@ -141,7 +141,8 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 			return reply{settings: &s, note: "Pick files: " + label}
 		})
 	case "c":
-		m.panel = ""
+		m.panel = "cloud"
+		m.cloud = cloudState{loading: true}
 		m.acting = true
 		m.busy = true
 		cmd = m.checkCloud()

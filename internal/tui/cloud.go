@@ -10,6 +10,7 @@ import (
 )
 
 type cloudState struct {
+	loading  bool
 	drive    string
 	onedrive string
 	s3       string
@@ -83,7 +84,14 @@ func (m model) cloudDialog() string {
 	a, b, d, _ := themes[m.theme].styles()
 	w := min(58, max(36, m.w-8))
 	row := func(label, value string) string {
+		if value == "" {
+			value = "Checking…"
+		}
 		return d.Render(fit(label, 14)) + b.Render(ansi.Truncate(value, max(10, w-14), "…"))
+	}
+	footer := "[r] Refresh   [o] Open Settings   [Esc] Back"
+	if m.cloud.loading {
+		footer = "Checking connections…   [Esc] Back"
 	}
 	lines := []string{
 		a.Render("Cloud storage"),
@@ -93,7 +101,7 @@ func (m model) cloudDialog() string {
 		row("OneDrive", m.cloud.onedrive),
 		row("S3 storage", m.cloud.s3),
 		"",
-		d.Render("[r] Refresh   [o] Open Settings   [Esc] Back"),
+		d.Render(footer),
 	}
 	return m.framedPanel(w, lines)
 }
@@ -103,9 +111,12 @@ func (m model) cloudKey(k string) (tea.Model, tea.Cmd) {
 	case "esc", "q", "left", "backspace":
 		m.panel = ""
 	case "r":
+		if m.cloud.loading {
+			return m, nil
+		}
+		m.cloud = cloudState{loading: true}
 		m.acting = true
 		m.busy = true
-		m.panel = ""
 		return m, m.checkCloud()
 	case "o":
 		if openBrowser(driveSettingsURL) != nil {
