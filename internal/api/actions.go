@@ -7,9 +7,14 @@ import (
 	"strings"
 )
 
-func AddSource(token, source string) error {
+// IsMagnet reports whether source looks like a magnet URI with an info-hash urn.
+func IsMagnet(source string) bool {
 	lower := strings.ToLower(source)
-	if strings.HasPrefix(lower, "magnet:?") && strings.Contains(lower, "xt=urn:") {
+	return strings.HasPrefix(lower, "magnet:?") && strings.Contains(lower, "xt=urn:")
+}
+
+func AddSource(token, source string) error {
+	if IsMagnet(source) {
 		return AddMagnet(token, source)
 	}
 	u, err := url.Parse(source)

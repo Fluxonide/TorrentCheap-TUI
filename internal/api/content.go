@@ -68,8 +68,39 @@ func List(token string, tab int, id string) ([]Row, error) {
 	return rows, nil
 }
 
+// MetaFile describes a single file entry inside a torrent's metadata.
+type MetaFile struct {
+	Path      string `json:"path"`
+	SizeBytes int64  `json:"sizeBytes"`
+}
+
+// MetaDetails holds torrent metadata returned before starting a download task.
+type MetaDetails struct {
+	TorrentID       string     `json:"torrentId"`
+	InfoHash        string     `json:"infoHash"`
+	Name            string     `json:"name"`
+	TotalSizeBytes  int64      `json:"totalSizeBytes"`
+	CorrectedMagnet string     `json:"correctedMagnet"`
+	Files           []MetaFile `json:"files"`
+}
+
+// GetMetaDetails fetches the file list and metadata for a magnet URI.
+func GetMetaDetails(token, magnet string) (MetaDetails, error) {
+	var d MetaDetails
+	err := request(token, "/api/tasks/get-meta-details", params{"magnet": magnet}, &d)
+	return d, err
+}
+
 func AddMagnet(token, uri string) error {
-	return request(token, "/api/tasks/accept-user-task", params{"magnetURL": uri, "files": []string{}}, nil)
+	return AddMagnetFiles(token, uri, nil)
+}
+
+// AddMagnetFiles queues a magnet download restricted to the given files (or all files when empty).
+func AddMagnetFiles(token, uri string, files []MetaFile) error {
+	if files == nil {
+		files = []MetaFile{}
+	}
+	return request(token, "/api/tasks/accept-user-task", params{"magnetURL": uri, "files": files}, nil)
 }
 func DownloadLink(token string, f Row) (string, error) {
 	if !f.Ready() {

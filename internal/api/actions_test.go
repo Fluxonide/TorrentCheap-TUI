@@ -87,3 +87,71 @@ func TestGetEnvelopeError(t *testing.T) {
 		t.Fatalf("DriveStatus err = %v", err)
 	}
 }
+
+func TestGetSettingsAndTogglePickFiles(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+
+	http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		switch {
+		case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/api/user-settings/settings"):
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"selectFilesWhenDownloading":"Y"}}`,
+			))}, nil
+		case r.Method == "PUT" && strings.HasSuffix(r.URL.Path, "/api/user-settings/settings"):
+			b, _ := io.ReadAll(r.Body)
+			if !strings.Contains(string(b), `"selectFilesWhenDownloading":"N"`) {
+				t.Fatalf("unexpected PUT body: %s", b)
+			}
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"selectFilesWhenDownloading":"N"}}`,
+			))}, nil
+		default:
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+			return nil, nil
+		}
+	})
+
+	s, err := GetSettings("tok")
+	if err != nil || !s.PickFilesEnabled() {
+		t.Fatalf("GetSettings = %+v, err = %v", s, err)
+	}
+	s, err = SetPickFilesBeforeDownloading("tok", false)
+	if err != nil || s.PickFilesEnabled() {
+		t.Fatalf("SetPickFilesBeforeDownloading = %+v, err = %v", s, err)
+	}
+}
+
+func TestGetMetaDetailsAndAddMagnetFiles(t *testing.T) {
+	old := http.DefaultTransport
+	defer func() { http.DefaultTransport = old }()
+
+	http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		b, _ := io.ReadAll(r.Body)
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/api/tasks/get-meta-details"):
+			if !strings.Contains(string(b), `"magnet":"magnet:?xt=urn:btih:abc"`) {
+				t.Fatalf("unexpected meta body: %s", b)
+			}
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(
+				`{"status":"SUCCESS","result":{"name":"Sample","totalSizeBytes":300,"correctedMagnet":"magnet:?xt=urn:btih:abc&dn=Sample","files":[{"path":"Sample/a.mkv","sizeBytes":200},{"path":"Sample/b.srt","sizeBytes":100}]}}`,
+			))}, nil
+		case strings.HasSuffix(r.URL.Path, "/api/tasks/accept-user-task"):
+			if !strings.Contains(string(b), `"files":[{"path":"Sample/a.mkv","sizeBytes":200}]`) {
+				t.Fatalf("unexpected accept body: %s", b)
+			}
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"status":"SUCCESS","result":true}`))}, nil
+		default:
+			t.Fatalf("unexpected path: %s", r.URL.Path)
+			return nil, nil
+		}
+	})
+
+	meta, err := GetMetaDetails("tok", "magnet:?xt=urn:btih:abc")
+	if err != nil || meta.Name != "Sample" || len(meta.Files) != 2 {
+		t.Fatalf("GetMetaDetails = %+v, err = %v", meta, err)
+	}
+	if err := AddMagnetFiles("tok", meta.CorrectedMagnet, []MetaFile{meta.Files[0]}); err != nil {
+		t.Fatalf("AddMagnetFiles err = %v", err)
+	}
+}

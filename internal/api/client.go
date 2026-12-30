@@ -41,11 +41,17 @@ var ErrUnauthorized = errors.New("Sign in again • check email and password")
 const host = "https://torrentcheap.com"
 
 func request(token, path string, p params, out any) error {
-	b, _ := json.Marshal(p)
 	method := "POST"
 	if p == nil {
 		method = "GET"
-		b = nil
+	}
+	return requestMethod(method, token, path, p, out)
+}
+
+func requestMethod(method, token, path string, p params, out any) error {
+	var b []byte
+	if p != nil {
+		b, _ = json.Marshal(p)
 	}
 	req, err := http.NewRequest(method, host+path, bytes.NewReader(b))
 	if err != nil {
