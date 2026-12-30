@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"strings"
+	"torrentcheap-tui/internal/api"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
@@ -15,9 +16,18 @@ func (m model) accountOptions() []option {
 	if m.compact {
 		mode = "On"
 	}
+	pick := "—"
+	if m.settingsLoaded {
+		if m.pickFiles {
+			pick = "On"
+		} else {
+			pick = "Off"
+		}
+	}
 	return []option{
 		{"t", "Theme  ·  " + themes[m.theme].name},
 		{"m", "Compact mode  ·  " + mode},
+		{"f", "Pick files  ·  " + pick},
 		{"D", "Google Drive"},
 		{"u", "Check for updates"},
 		{"L", "Log out"},
@@ -60,7 +70,8 @@ func (m model) accountView() string {
 			}
 		}
 	}
-	lines = append(lines, dim.Render(strings.Repeat("─", width)))
+	divider := dim.Render(strings.Repeat("─", width))
+	lines = append(lines, divider)
 	for i, opt := range m.accountOptions() {
 		text := fmt.Sprintf("[%s] %s", opt.key, opt.label)
 		line := fit("  "+text, 33)
@@ -71,7 +82,7 @@ func (m model) accountView() string {
 	}
 	lines = append(lines, "", dim.Render(status+"   [Esc] Back"))
 	if excess := len(lines) + 2 - m.h; excess > 0 {
-		// Drop optional blank spacer lines on short terminals so the panel fits.
+		// Drop optional blank spacer lines (and divider if still tight) on short terminals.
 		compact := make([]string, 0, len(lines))
 		for _, line := range lines {
 			if line == "" && excess > 0 {
@@ -79,6 +90,17 @@ func (m model) accountView() string {
 				continue
 			}
 			compact = append(compact, line)
+		}
+		if excess > 0 {
+			trimmed := make([]string, 0, len(compact))
+			for _, line := range compact {
+				if line == divider && excess > 0 {
+					excess--
+					continue
+				}
+				trimmed = append(trimmed, line)
+			}
+			compact = trimmed
 		}
 		lines = compact
 	}
@@ -103,6 +125,21 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 	case "m":
 		m.compact = !m.compact
 		m.clamp(len(m.visible()))
+	case "f":
+		next := !m.pickFiles
+		m.acting = true
+		m.busy = true
+		cmd = m.withSession(func(token string) reply {
+			s, err := api.SetPickFilesBeforeDownloading(token, next)
+			if err != nil {
+				return reply{err: err}
+			}
+			label := "Off"
+			if s.PickFilesEnabled() {
+				label = "On"
+			}
+			return reply{settings: &s, note: "Pick files: " + label}
+		})
 	case "d", "D":
 		m.panel = ""
 		m.acting = true

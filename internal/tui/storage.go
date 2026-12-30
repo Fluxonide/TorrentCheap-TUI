@@ -19,11 +19,13 @@ type storageState struct {
 	loading, failed bool
 }
 type storageResult struct {
-	token   string
-	usage   api.Storage
-	err     error
-	link    api.LinkAllowance
-	linkErr error
+	token       string
+	usage       api.Storage
+	err         error
+	link        api.LinkAllowance
+	linkErr     error
+	settings    api.UserSettings
+	settingsErr error
 }
 
 func (m *model) refreshStorage(force bool) tea.Cmd {
@@ -37,14 +39,24 @@ func (m *model) refreshStorage(force bool) tea.Cmd {
 			link api.LinkAllowance
 			err  error
 		}
+		type settingsReply struct {
+			settings api.UserSettings
+			err      error
+		}
 		ch := make(chan linkReply, 1)
+		sch := make(chan settingsReply, 1)
 		go func() {
 			link, err := api.DirectLinkAllowance(token)
 			ch <- linkReply{link, err}
 		}()
+		go func() {
+			s, err := api.GetSettings(token)
+			sch <- settingsReply{s, err}
+		}()
 		usage, err := api.StorageUsage(token)
 		lr := <-ch
-		return storageResult{token, usage, err, lr.link, lr.err}
+		sr := <-sch
+		return storageResult{token, usage, err, lr.link, lr.err, sr.settings, sr.err}
 	}
 }
 
@@ -61,6 +73,10 @@ func (m *model) receiveStorage(v storageResult) {
 	if v.linkErr == nil {
 		m.storage.link = v.link
 		m.storage.linkReady = true
+	}
+	if v.settingsErr == nil {
+		m.pickFiles = v.settings.PickFilesEnabled()
+		m.settingsLoaded = true
 	}
 }
 
