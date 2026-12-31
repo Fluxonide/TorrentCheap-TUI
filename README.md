@@ -2,7 +2,7 @@
 
 An unofficial Bubble Tea terminal client for [torrentcheap.com](https://torrentcheap.com).
 
-![TorrentCheap TUI](assets/screenshot.png)
+![TorrentCheap TUI](assets/banner.png)
 
 ## Install
 
@@ -45,9 +45,9 @@ go build -o torrentcheap ./cmd/torrentcheap && ./torrentcheap
 
 Press `?` in-app for all shortcuts.
 
-- **Navigate:** `↑`/`↓` or `j`/`k`, `Enter`/`→`/`l` to open, `Esc`/`Backspace`/`←`/`h` to go back, `1`/`2`/`Tab` to switch between **Files** and **Tasks** (`H` history, `F` failed tasks), `/` to filter, `s` to sort, `r` to refresh
-- **Actions:** `a` add magnet or URL, `o`/`Space` actions menu, `d` download in browser / folder ZIP, `c` copy download link, `D` save to Google Drive, `n` new folder, `e` rename, `x`/`Delete` delete or stop
-- **Account & UI:** `p` My account (storage, download/Drive slots, Google Drive status), `t` themes, `m` compact mode, `u` updates, `L` log out, `q` quit
+- **Navigate:** `↑`/`↓` or `j`/`k`, `Enter`/`→`/`l` to open, `Esc`/`Backspace`/`←`/`h` to go back, `1`/`2`/`Tab` to switch between **Files** and **Tasks** (`H` history, `f` failed tasks), `/` to filter, `s` to sort, `r` to refresh
+- **Actions:** `a` add magnet or URL, `o`/`Space` actions menu, `d` download in browser / folder ZIP, `c` copy download link, `D` save to Google Drive, `S` save to S3 storage, `n` new folder, `e` rename, `x`/`Delete` delete or stop
+- **Account & UI:** `p` My account (storage, download/Drive slots, `f` pick files, `c` cloud storage), `t` themes, `m` compact mode, `u` updates, `L` log out, `q` quit
 - **Mouse:** click tabs, folders, breadcrumbs, or `⋮`; scroll to move; right-click to go back
 - **Select & Copy:** drag to select text, `y` to copy, `Esc` to clear (`Ctrl+C` always quits; `Shift+drag` for native `Ctrl+Shift+C`)
 
