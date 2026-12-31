@@ -74,7 +74,7 @@ func (m model) dialog() string {
 	w := min(m.w-10, 56)
 	body := []string{a.Render("Keyboard shortcuts"), "",
 		"[Tab] [⇧Tab]  Switch tabs",
-		"[H] History   [F] Failed tasks",
+		"[H] History   [f] Failed tasks",
 		"[↑] [↓]       Move selection",
 		"[→] [←]       Open or go back",
 		"[o] Actions   [s] Sort by   [/] Find",
@@ -83,9 +83,9 @@ func (m model) dialog() string {
 		if rows := m.visible(); m.pos >= 0 && m.pos < len(rows) {
 			row := rows[m.pos]
 			if row.File && row.Ready() {
-				body = append(body, "[c] Copy link [d] Download  [D] Drive")
+				body = append(body, "[c] Copy link [d] Download [D] Drive [S] S3")
 			} else if !row.File && row.Ready() {
-				body = append(body, "[d] Download ZIP  [D] Drive")
+				body = append(body, "[d] Download ZIP  [D] Drive  [S] S3")
 			}
 			body = append(body, "[n] New folder  [e] Rename  [x] Delete")
 		} else {
@@ -101,7 +101,7 @@ func (m model) dialog() string {
 	if m.tab == 1 {
 		body = []string{a.Render("Keyboard shortcuts"), "",
 			"[Tab] [⇧Tab]  Switch tabs",
-			"[H] History   [F] Failed tasks",
+			"[H] History   [f] Failed tasks",
 			"[↑] [↓]       Move selection",
 			"[o]           Actions for selection",
 			"[/]           Filter this list",
@@ -130,11 +130,11 @@ func (m model) dialog() string {
 		if rows := m.visible(); m.pos >= 0 && m.pos < len(rows) {
 			row := rows[m.pos]
 			if row.File && row.Ready() {
-				body = append(body, "[c] Copy link  [d] Download")
+				body = append(body, "[c] Copy link [d] Download [D] Drive [S] S3")
 			} else if !row.File {
 				hint := "[Enter] Open folder"
 				if row.Ready() {
-					hint += "  [d] Download ZIP"
+					hint = "[d] Download ZIP  [D] Drive  [S] S3"
 				}
 				body = append(body, hint)
 			}

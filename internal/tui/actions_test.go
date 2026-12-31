@@ -175,8 +175,8 @@ func TestUIUXImprovements(t *testing.T) {
 	m.rows = []api.Row{{Name: "Ready.mkv", File: true, DownloadingStatus: "ACTIVE", Progress: 1}}
 	m.pos = 0
 	m.panel = "help"
-	if v := m.View(); !strings.Contains(v, "[D] Drive") {
-		t.Fatal("root files help missing Drive shortcut")
+	if v := m.View(); !strings.Contains(v, "[D] Drive") || !strings.Contains(v, "[S] S3") {
+		t.Fatal("root files help missing Drive or S3 shortcut")
 	}
 	m.tab = 1
 	m.scope = completed
