@@ -65,7 +65,7 @@ func (m *model) allowDuringLoad(v tea.KeyMsg) bool {
 	switch k {
 	case "p", "L", "a", "n", "/", "s", "?", "m", "u", "t", "1", "2", "tab", "shift+tab", "ctrl+left", "ctrl+right", "f", "H", "esc", "backspace", "left", "h":
 		return true
-	case "o", " ", "x", "delete", "e", "c", "d", "D", "enter", "right", "l":
+	case "o", " ", "x", "delete", "e", "c", "d", "D", "S", "enter", "right", "l":
 		if m.refreshing {
 			return true
 		}
