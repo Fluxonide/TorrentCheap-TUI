@@ -30,6 +30,11 @@ func TestUpdatePrompt(t *testing.T) {
 		t.Fatal("expected deferral")
 	}
 	next, _ = m.key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("u")})
+	next, cmd = next.(model).key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("q")})
+	if cmd != nil || next.(model).panel != "" {
+		t.Fatal("expected q before install to close update modal")
+	}
+	next, _ = m.key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("u")})
 	next, cmd = next.(model).key(tea.KeyMsg{Type: tea.KeyEnter})
 	if cmd == nil || !next.(model).updates.installing {
 		t.Fatal("expected install")

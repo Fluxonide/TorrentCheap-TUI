@@ -61,7 +61,10 @@ func (m model) updateKey(k string) (tea.Model, tea.Cmd) {
 	case "esc", "left":
 		m.panel = ""
 	case "q":
-		return m, tea.Quit
+		if u.installed {
+			return m, tea.Quit
+		}
+		m.panel = ""
 	case "enter":
 		if !u.checking && !u.installed && u.candidate.Tag != "" {
 			u.installing = true
