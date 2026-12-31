@@ -69,3 +69,11 @@ func TestWhatsNewBanner(t *testing.T) {
 		t.Fatalf("expected whatsnew banner to dismiss on Enter, got panel=%q", next.(model).panel)
 	}
 }
+
+func TestFormatReleaseNotesSkipsImages(t *testing.T) {
+	raw := "![Release v1.0.0-rc.8](https://example.com/banner.png)\n<img src=\"https://example.com/banner.png\" />\n- Add cloud storage panel"
+	lines := formatReleaseNotes(raw, 60)
+	if len(lines) != 1 || lines[0] != "• Add cloud storage panel" {
+		t.Fatalf("expected only bullet line, got %#v", lines)
+	}
+}

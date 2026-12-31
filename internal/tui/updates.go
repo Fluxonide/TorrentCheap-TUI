@@ -180,7 +180,8 @@ func formatReleaseNotes(raw string, width int) []string {
 	w := max(20, width)
 	for _, line := range strings.Split(raw, "\n") {
 		s := strings.TrimSpace(line)
-		if s == "" || strings.HasPrefix(s, ">") || strings.HasPrefix(s, "---") || strings.HasPrefix(s, "**Full Changelog**") {
+		if s == "" || strings.HasPrefix(s, ">") || strings.HasPrefix(s, "---") || strings.HasPrefix(s, "**Full Changelog**") ||
+			strings.HasPrefix(s, "![") || strings.HasPrefix(strings.ToLower(s), "<img") {
 			continue
 		}
 		if strings.HasPrefix(s, "#") {
