@@ -161,7 +161,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.choice = 1
 		} else if v.cloud != nil {
 			if m.panel == "cloud" {
-				m.cloud = cloudState{drive: v.cloud.drive, onedrive: v.cloud.onedrive, s3: v.cloud.s3}
+				m.cloud = cloudState{fromAccount: m.cloud.fromAccount, drive: v.cloud.drive, onedrive: v.cloud.onedrive, s3: v.cloud.s3}
 			}
 		} else if v.reload {
 			cmd = tea.Batch(m.load(false), m.refreshStorage(true))

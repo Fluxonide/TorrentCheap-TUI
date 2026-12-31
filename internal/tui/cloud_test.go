@@ -119,4 +119,8 @@ func TestCloudStoragePanel(t *testing.T) {
 	if opened != driveSettingsURL {
 		t.Fatalf("expected browser opened to %q, got %q", driveSettingsURL, opened)
 	}
+	m = step(m, tea.KeyEsc)
+	if m.panel != "account" {
+		t.Fatalf("expected Esc from cloud opened via account to return to account, got %q", m.panel)
+	}
 }

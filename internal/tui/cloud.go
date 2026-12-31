@@ -10,10 +10,11 @@ import (
 )
 
 type cloudState struct {
-	loading  bool
-	drive    string
-	onedrive string
-	s3       string
+	loading     bool
+	fromAccount bool
+	drive       string
+	onedrive    string
+	s3          string
 }
 
 type cloudReply struct {
@@ -109,12 +110,16 @@ func (m model) cloudDialog() string {
 func (m model) cloudKey(k string) (tea.Model, tea.Cmd) {
 	switch k {
 	case "esc", "q", "left", "backspace":
-		m.panel = ""
+		if m.cloud.fromAccount {
+			m.panel = "account"
+		} else {
+			m.panel = ""
+		}
 	case "r":
 		if m.cloud.loading {
 			return m, nil
 		}
-		m.cloud = cloudState{loading: true}
+		m.cloud = cloudState{loading: true, fromAccount: m.cloud.fromAccount}
 		m.acting = true
 		m.busy = true
 		return m, m.checkCloud()

@@ -142,15 +142,10 @@ func (m model) accountKey(k string) (tea.Model, tea.Cmd) {
 		})
 	case "c":
 		m.panel = "cloud"
-		m.cloud = cloudState{loading: true}
+		m.cloud = cloudState{loading: true, fromAccount: true}
 		m.acting = true
 		m.busy = true
 		cmd = m.checkCloud()
-	case "d", "D":
-		m.panel = ""
-		m.acting = true
-		m.busy = true
-		cmd = m.checkDrive()
 	case "t", "u", "l", "L":
 		if k == "l" {
 			k = "L"
